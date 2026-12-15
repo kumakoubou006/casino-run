@@ -29,6 +29,10 @@
 - [@noble/secp256k1](https://github.com/paulmillr/noble-secp256k1) — MIT License, © Paul Miller
 - フォント [Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One)・[Zen Maru Gothic](https://fonts.google.com/specimen/Zen+Maru+Gothic) — SIL Open Font License 1.1(Google Fonts から読み込み)
 
+## 作者
+
+X(Twitter): [@kuma_koubou006](https://x.com/kuma_koubou006)
+
 ## 不具合・ご意見
 
-[Issues](https://github.com/kumakoubou006/casino-run/issues) へどうぞ。
+[Issues](https://github.com/kumakoubou006/casino-run/issues) か、作者の X へどうぞ。

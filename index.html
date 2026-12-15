@@ -200,6 +200,10 @@ body.guest #againBtn,body.guest #toSetup{display:none}
 .ic.rico{width:36px;height:36px;margin:0}
 .rnote{font-size:13px;color:var(--dim)}.rul{margin:0;padding-left:1.2em;line-height:1.7}.rul li{margin:3px 0}
 .home-foot a,#online .note a{color:#ffe08a}
+.shrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}.shrow button{flex:1 1 180px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.xbtn{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 0 rgba(0,0,0,.4)}.xbtn:hover{background:#1a1a1a}
+.xlogo{width:18px;height:18px;flex:none}
+.author{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.2)}.author b{color:var(--gold)}.author:hover{background:rgba(0,0,0,.65)}
 .it{font-size:12px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap}
 #drink{min-height:34px;font-size:13px;padding:0 12px}
 #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -460,7 +464,7 @@ select{width:auto}
 .gbox.open .gq{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 /* ホーム画面 */
 #home{z-index:50;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#1c9468,#0b5340 50%,#031b15);padding:16px}
-#home .hbox{position:relative;z-index:2;text-align:center;max-width:760px;width:100%;margin:auto}
+#home .hbox{position:relative;z-index:3;text-align:center;max-width:760px;width:100%;margin:auto}
 .logo{margin:0;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(42px,11vw,96px);line-height:1;background:linear-gradient(#fff7cf,#ffd75a 40%,#c48a00 70%,#ffe68a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4a3100) drop-shadow(0 0 28px rgba(232,185,49,.45))}
 .logo{letter-spacing:.02em;font-size:clamp(48px,11.5vw,104px)!important;line-height:.95!important;padding:0 .12em}
 .logo .sub{display:block;font-size:clamp(16px,3.4vw,24px);letter-spacing:.6em;color:#f3d9a8;margin-top:14px;text-indent:.6em}
@@ -477,7 +481,7 @@ select{width:auto}
 .hbtns button.ghost{background:rgba(0,0,0,.4)}
 #hStart{font-size:21px;min-height:64px;box-shadow:0 6px 0 #8a6400,0 0 34px rgba(232,185,49,.45);animation:breathe 2.2s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.04)}}
-.chipf{position:absolute;width:var(--d);height:var(--d);border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 calc(var(--d)*.12) rgba(255,255,255,.85),inset 0 0 0 calc(var(--d)*.2) var(--c),0 8px 16px rgba(0,0,0,.4);opacity:.75;animation:floaty var(--t) ease-in-out infinite alternate;z-index:1}
+.chipf{position:absolute;z-index:1;pointer-events:none;width:var(--d);height:var(--d);border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 calc(var(--d)*.12) rgba(255,255,255,.85),inset 0 0 0 calc(var(--d)*.2) var(--c),0 8px 16px rgba(0,0,0,.4);opacity:.75;animation:floaty var(--t) ease-in-out infinite alternate;z-index:1}
 .chipf::after{content:"";position:absolute;inset:30%;border-radius:50%;border:2px dashed rgba(255,255,255,.7)}
 @keyframes floaty{to{transform:translateY(-26px) rotate(40deg)}}
 .home-foot{position:relative;z-index:2;font-size:12px;color:rgba(255,255,255,.45);margin-top:18px}
@@ -499,6 +503,7 @@ select{width:auto}
     <p class="htag">サイコロとギャンブルで盤を進み、動き回るゴールを追いかける。ラウンドが終わったときに一番稼いでいた人の勝ち。</p>
     <div class="hbtns"><button id="hStart">ゲームを始める</button><button class="ghost" id="hOnline">オンライン対戦</button><button class="ghost" id="hResume" hidden>ゲームに戻る</button><button class="ghost" id="hRules">あそびかた</button><button class="ghost" id="hSet">設定(音・速さ)</button></div>
     <p class="home-foot">BGMと効果音が鳴ります。音量は設定や右上の「♪」で変えられます。<br>ゲーム内のクレジットは架空のもので、お金とは交換できません。<br><a href="https://kumakoubou006.github.io/casino-run/terms.html" target="_blank" rel="noopener">利用規約</a> ・ <a href="https://kumakoubou006.github.io/casino-run/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p>
+    <a class="author" href="https://x.com/kuma_koubou006" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>作者 <b>@kuma_koubou006</b></span></a>
   </div>
 </div>
 <div class="ov" id="online" role="dialog" aria-modal="true" aria-labelledby="onT">
@@ -524,7 +529,8 @@ select{width:auto}
     <h2 id="setupT">ゲームの準備</h2>
     <div id="netbox" hidden>
       <div class="lbl">オンライン対戦の部屋 <b id="nbRid"></b></div>
-      <div class="row nbrow"><input type="text" id="nbLink" readonly aria-label="招待リンク"><button class="ghost" id="nbCopy">コピー</button><button class="ghost" id="nbShare">送る</button></div>
+      <div class="row nbrow"><input type="text" id="nbLink" readonly aria-label="招待リンク"><button class="ghost" id="nbCopy">コピー</button></div>
+      <div class="shrow"><button class="xbtn" id="nbX"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Xで招待</button><button class="ghost shbtn" id="nbShare"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>ほかのアプリで送る</button></div>
       <p class="note">招待リンクを友だちに送ってください。参加した人は、CPUの席に順番に入ります。<button class="ghost" id="nbClose" style="min-height:32px;font-size:12px;margin-left:6px">部屋を閉じる</button></p>
     </div>
     <div class="lbl">人数</div>
@@ -560,6 +566,7 @@ select{width:auto}
   <div class="box">
     <h2 id="rT"></h2>
     <ol id="rank"></ol>
+    <div class="shrow"><button class="xbtn" id="rsX"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>結果をXに投稿</button><button class="ghost shbtn" id="rsShare"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>ほかのアプリで共有</button></div>
     <p class="note guestonly">ホストが「同じメンバーでもう一度」を押すと、次のゲームが始まります。</p>
     <div class="acts"><button class="ghost" id="toSetup">設定を変える</button><button id="againBtn">同じメンバーでもう一度</button></div>
   </div>
@@ -2420,7 +2427,29 @@ $('#onJoin').onclick=()=>joinAsGuest(QS.get('room'));
 $('#onHost').onclick=()=>hostRoom(ridGen());
 $('#onRand').onclick=randomMatch;
 $('#nbCopy').onclick=async()=>{const v=$('#nbLink').value;try{await navigator.clipboard.writeText(v);toast('招待リンクをコピーしました')}catch(e){$('#nbLink').select();document.execCommand&&document.execCommand('copy');toast('招待リンクをコピーしました')}};
-$('#nbShare').onclick=async()=>{const url=$('#nbLink').value;if(navigator.share){try{await navigator.share({title:'CASINO RUN カジノラン',text:'カジノランで一緒に遊ぼう!',url})}catch(e){}}else $('#nbCopy').onclick()};
+const SITE='https://kumakoubou006.github.io/casino-run/';
+const xPost=(text,url)=>{const u=`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent('カジノラン')}`;const w=window.open(u,'_blank','noopener');if(!w)location.href=u};
+async function shareAny(title,text,url){
+  if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(`${text}\n${url}`);toast('共有用の文章をコピーしました。好きなアプリに貼りつけてね')}catch(e){toast('コピーできませんでした')}
+}
+const inviteText=()=>`カジノすごろく「CASINO RUN カジノラン」で一緒に遊ぼう!🎲🎰\n部屋 ${NET.rid} に招待するよ👇`;
+$('#nbX').onclick=()=>xPost(inviteText(),$('#nbLink').value);
+$('#nbShare').onclick=()=>shareAny('CASINO RUN カジノラン',inviteText(),$('#nbLink').value);
+function resultText(short){
+  if(!S)return'';
+  const tot=p=>p.credits+itemValue(p),rk=[...S.players].sort((a,b)=>tot(b)-tot(a)),n=S.players.length;
+  const me=NET.on&&NET.started?S.players.find(p=>NET.host?!p.net&&!p.cpu:p.net===NET.self):(S.players.filter(p=>!p.cpu).length===1?S.players.find(p=>!p.cpu):null);
+  const medal=['🥇','🥈','🥉','4️⃣'];
+  let head;
+  if(me){const r=rk.indexOf(me);head=r===0?`${n}人対戦で1位になった!🏆`:`${n}人対戦で${r+1}位でした`;head+=`\n最終 ${fmt(tot(me))}`}
+  else head=`${n}人対戦の勝者は ${rk[0].name}!🏆 最終 ${fmt(tot(rk[0]))}`;
+  const lines=rk.map((p,i)=>`${medal[i]} ${p.name} ${fmt(tot(p))}`).join('\n');
+  const st=STAGE[S.stage];
+  return short?`🎰 CASINO RUN カジノラン\n${head}\nマップ「${MAPNAME}」で勝負!`:`🎰 CASINO RUN カジノラン\n${head}\nマップ「${MAPNAME}」・全${S.maxRound}ラウンド${st?`・★${st.t}`:''}\n\n${lines}`;
+}
+$('#rsX').onclick=()=>xPost(resultText(true),SITE);
+$('#rsShare').onclick=()=>shareAny('CASINO RUN カジノランの結果',resultText(),SITE);
 $('#nbClose').onclick=()=>{netLeave();toast('部屋を閉じました')};
 
 /* ---- ホスト ---- */
