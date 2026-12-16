@@ -1298,7 +1298,7 @@ const ITEMS=[
   {k:'magnet',t:'マグネット',d:'ルーレットで狙った数字の近くに止める。1枚±3、2枚±2、3枚±1、4枚でぴったり。0・00は狙えない。使う枚数が多いほどバレやすい(15〜60%)。VIPルームでは使えない',price:3500,n:1,max:4,w:2},
   {k:'glove',t:'イカサマ師の手袋',d:'次にイカサマ(イカサマ賽・隠しふだ・マグネット)をしたとき、絶対にバレない',price:6000,n:1,max:1,w:1},
   {k:'insurance',t:'保険証書',d:'借金返済ゾーン行きを1回取り消し、5,000crを残す(損をする前が5,000cr未満ならその額)',price:7000,n:1,max:1,w:1},
-  {k:'retry',t:'もう一回券',d:'ギャンブルで負けたとき(進むときの失敗も)、その結果を取り消してもう一度挑戦できる。1回使い切り',price:5000,n:1,max:1,w:2},
+  {k:'retry',t:'リプレイチケット',d:'ギャンブル・カジノバトルで負けたとき(進むときの失敗も)、その結果を取り消してもう一度挑戦できる。1回使い切り',price:5000,n:1,max:1,w:2},
   {k:'glasses',t:'透視メガネ',d:'ハイローで次のカードを1回のぞける',price:3000,n:1,max:1,w:2},
   {k:'guard',t:'用心棒',d:'カジノバトルや妨害(ちょっかいマス・妨害アイテム・罠)を1回防ぐ',price:3000,n:1,max:1,w:2},
   {k:'steal',t:'横取りの手',d:'好きな相手のアイテムを1つ奪う(手番の最初に使う)',price:4000,n:1,max:1,w:2,act:1},
@@ -1530,10 +1530,10 @@ async function lose(p,amt,why){
 }
 async function askRetry(p,what,cpuUse){
   if(!(p.items.retry>0)||!S||S.over)return false;
-  openModal('もう一回券を使う?',`<div class="evcard bad">${ico('retry','ic hero')}<div class="q">${esc(what)}</div><p>${who(p)}:もう一回券を使うと、この結果を取り消してもう一度挑戦できます。</p></div><div class="acts"><button class="ghost" id="rtN">使わない</button><button id="rtY">もう一回!(のこり${p.items.retry}枚)</button></div>`);
+  openModal('リプレイチケットを使う?',`<div class="evcard bad">${ico('retry','ic hero')}<div class="q">${esc(what)}</div><p>${who(p)}:リプレイチケットを使うと、この結果を取り消してもう一度挑戦できます。</p></div><div class="acts"><button class="ghost" id="rtN">使わない</button><button id="rtY">リプレイ!(のこり${p.items.retry}枚)</button></div>`);
   const r=await choose(['rtN','rtY'],p,()=>cpuUse?'rtY':'rtN');closeModal();
   if(r!=='rtY')return false;
-  p.items.retry--;renderPlayers();sfx('item');log(`${p.name}:もう一回券を使った!`);toast('もう一回!');
+  p.items.retry--;renderPlayers();sfx('item');log(`${p.name}:リプレイチケットを使った!`);toast('リプレイ!');
   return true;
 }
 async function settle(p,net,name){
@@ -1604,7 +1604,7 @@ async function play(game){
   let steps=await MOVES[game](p);
   while(S===g&&game!=='dice'&&steps!==null&&steps<=0&&await askRetry(p,steps<0?`${steps}マス(後ろに戻る)`:'0マス(進めない)',Math.random()<.75)){
     const again=await MOVES[game](p);
-    if(again===null){p.items.retry++;renderPlayers();log(`${p.name}:もう一回券は使わずに戻した`);break}
+    if(again===null){p.items.retry++;renderPlayers();log(`${p.name}:リプレイチケットは使わずに戻した`);break}
     steps=again;
   }
   if(game==='dice'&&steps>0&&stg('highway')){steps++;log(`${p.name}:追い風で +1マス`)}
@@ -1930,9 +1930,11 @@ async function battle(parent,others,why){
   await act(parent,'勝負開始');st.lock();
   const bet=st.bet,pot=bet*parts.length;
   sfx('battle');log(`カジノバトル(${B.t}):${parts.map(q=>q.name).join('・')}、1人${fmt(bet)}`);
-  const win=await B.f(parts);
-  const res=$('#res');let nets;
-  if(!win.length){nets=parts.map(()=>-bet);S.jackpot+=pot;res.className='res lose';res.textContent=`全員はずれ!${fmt(pot)}はジャックポットへ`}
+  let nets,win;
+  for(;;){
+  win=await B.f(parts);
+  const res=$('#res');
+  if(!win.length){nets=parts.map(()=>-bet);res.className='res lose';res.textContent=`全員はずれ!${fmt(pot)}はジャックポットへ`}
   else if(win.length===parts.length){nets=parts.map(()=>0);res.className='res';res.textContent='全員引き分け。賭け金は返却'}
   else{
     const share=Math.floor(pot/win.length/100)*100;
@@ -1941,6 +1943,14 @@ async function battle(parent,others,why){
     res.className='res win';res.textContent=`${win.map(i=>parts[i].name).join('・')} の勝ち!${fmt(share)}を獲得`;
   }
   await act(parent,'精算する');closeModal();
+  let rp=null;
+  for(let i=0;i<parts.length&&!rp;i++){const q=parts[i];if(nets[i]<0&&!q.voidWin&&q.items.retry>0&&await askRetry(q,`カジノバトルで −${fmt(-nets[i])}`,-nets[i]>=2000))rp=q}
+  if(!rp)break;
+  log(`${rp.name}のリプレイチケットで、カジノバトルをやり直し!`);
+  openModal(`カジノバトル:${B.t}(リプレイ)`,`<p class="note">${who(rp)} のリプレイチケットで勝負をやり直し!賭け金は1人 ${fmt(bet)} のまま。</p><div id="dp"></div><div class="bl">${parts.map((q,i)=>`<div class="bp" id="bp${i}"><div class="bn">${who(q)}</div><div class="bz" id="bz${i}"></div><div class="bh" id="bh${i}"></div></div>`).join('')}</div><div id="bx"></div><div class="res" id="res"></div><div class="acts"><button id="go">勝負開始</button></div>`);
+  await act(parent,'勝負開始');
+  }
+  if(!win.length)S.jackpot+=pot;
   for(let i=0;i<parts.length;i++)await settle(parts[i],nets[i],'カジノバトル');
 }
 const best=(sc)=>{const m=Math.max(...sc);return sc.map((s,i)=>s===m?i:-1).filter(i=>i>=0)};
