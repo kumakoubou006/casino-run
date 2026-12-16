@@ -228,7 +228,7 @@ body.guest #againBtn,body.guest #toSetup{display:none}
 @media(max-width:720px){#chatBtn{bottom:auto;top:92px;right:10px;width:44px;height:44px;font-size:19px}#chatPop{bottom:auto;top:96px;right:62px;border-radius:14px 4px 14px 14px}#chatBox{bottom:auto;top:144px;right:10px;max-height:calc(100vh - 300px)}}
 body.online #newBtn{position:relative;z-index:11}
 #shImg{z-index:96}.shbox{max-width:680px}#shPrev{min-height:120px;display:flex;align-items:center;justify-content:center}#shPrev img{width:100%;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-.shacts{flex-wrap:wrap}.shacts button{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.shnames{margin-top:10px;font-size:14px}.shacts{flex-wrap:wrap}.shacts button{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .it{font-size:12px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap}
 #drink{min-height:34px;font-size:13px;padding:0 12px}
 #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -531,7 +531,7 @@ select{width:auto}
     <a class="author" href="https://x.com/kuma_koubou006" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>作者 <b>@kuma_koubou006</b></span></a>
   </div>
 </div>
-<div class="ov" id="shImg" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box shbox"><h2 id="shT">結果をシェア</h2><div id="shPrev"></div><p class="note" id="shHint"></p><div class="acts shacts"><button class="xbtn" id="shX"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Xに投稿</button><button class="ghost" id="shSave">画像を保存</button><button class="ghost" id="shOther">ほかのアプリで共有</button><button class="ghost" id="shClose">閉じる</button></div></div></div>
+<div class="ov" id="shImg" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box shbox"><h2 id="shT">結果をシェア</h2><div id="shPrev"></div><label class="ck shnames" id="shNamesL"><input type="checkbox" id="shNames">オンラインの相手の名前を表示する(相手の了承をとってからにしてね)</label><p class="note" id="shHint"></p><div class="acts shacts"><button class="xbtn" id="shX"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Xに投稿</button><button class="ghost" id="shSave">画像を保存</button><button class="ghost" id="shOther">ほかのアプリで共有</button><button class="ghost" id="shClose">閉じる</button></div></div></div>
 <div class="ov" id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfmT"><div class="box cfmbox"><h2 id="cfmT"></h2><p id="cfmP"></p><div class="acts" id="cfmA"></div></div></div>
 <div class="ov" id="setupView" role="dialog" aria-modal="true" aria-label="ホストの準備画面"><div class="box"><div class="svhd">👀 ホストが準備しています(見るだけ・操作はできません)</div><div id="svC" inert></div><div class="acts"><button class="ghost" id="svLeave">部屋を出る</button></div></div></div>
 <button id="chatBtn" hidden aria-label="チャットを開く">💬<span id="chatBadge" hidden></span></button>
@@ -2465,26 +2465,29 @@ async function shareAny(title,text,url){
 const inviteText=()=>`カジノすごろく「CASINO RUN カジノラン」で一緒に遊ぼう!🎲🎰\n部屋 ${NET.rid} に招待するよ👇`;
 $('#nbX').onclick=()=>xPost(inviteText(),$('#nbLink').value);
 $('#nbShare').onclick=()=>shareAny('CASINO RUN カジノラン',inviteText(),$('#nbLink').value);
-function resultText(short){
+function shMe(){if(!S)return null;return NET.on&&NET.started?S.players.find(p=>NET.host?!p.net&&!p.cpu:p.net===NET.self):(S.players.filter(p=>!p.cpu).length===1?S.players.find(p=>!p.cpu):null)}
+function shMasked(p,me){if(!(NET.on&&NET.started)||p===me)return false;return NET.host?!!(p.net||p.away||p.tok):!!(!p.cpu||p.away||p.tok)}
+function shName(p,me,show){return !show&&shMasked(p,me)?`プレイヤー${'ABCD'[S.players.indexOf(p)]}`:p.name}
+function resultText(short,show){
   if(!S)return'';
   const tot=p=>p.credits+itemValue(p),rk=[...S.players].sort((a,b)=>tot(b)-tot(a)),n=S.players.length;
-  const me=NET.on&&NET.started?S.players.find(p=>NET.host?!p.net&&!p.cpu:p.net===NET.self):(S.players.filter(p=>!p.cpu).length===1?S.players.find(p=>!p.cpu):null);
+  const me=shMe();
   const medal=['🥇','🥈','🥉','4️⃣'];
   let head;
   if(me){const r=rk.indexOf(me);head=r===0?`${n}人対戦で1位になった!🏆`:`${n}人対戦で${r+1}位でした`;head+=`\n最終 ${fmt(tot(me))}`}
-  else head=`${n}人対戦の勝者は ${rk[0].name}!🏆 最終 ${fmt(tot(rk[0]))}`;
-  const lines=rk.map((p,i)=>`${medal[i]} ${p.name} ${fmt(tot(p))}`).join('\n');
+  else head=`${n}人対戦の勝者は ${shName(rk[0],me,show)}!🏆 最終 ${fmt(tot(rk[0]))}`;
+  const lines=rk.map((p,i)=>`${medal[i]} ${shName(p,me,show)} ${fmt(tot(p))}`).join('\n');
   const st=STAGE[S.stage];
   return short?`🎰 CASINO RUN カジノラン\n${head}\nマップ「${MAPNAME}」で勝負!`:`🎰 CASINO RUN カジノラン\n${head}\nマップ「${MAPNAME}」・全${S.maxRound}ラウンド${st?`・★${st.t}`:''}\n\n${lines}`;
 }
 /* ---- リザルト画像 ---- */
 if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
-async function resultImage(){
+async function resultImage(show){
   try{await Promise.race([Promise.all([document.fonts.load('60px "Dela Gothic One"'),document.fonts.load('900 30px "Zen Maru Gothic"'),document.fonts.load('700 30px "Zen Maru Gothic"')]),sleep(1800)])}catch(e){}
   const W=1200,H=630,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const DG='"Dela Gothic One","Zen Maru Gothic",sans-serif',ZM='"Zen Maru Gothic","Hiragino Sans",sans-serif';
   const tot=p=>p.credits+itemValue(p),rk=[...S.players].sort((a,b)=>tot(b)-tot(a));
-  const me=NET.on&&NET.started?S.players.find(p=>NET.host?!p.net&&!p.cpu:p.net===NET.self):(S.players.filter(p=>!p.cpu).length===1?S.players.find(p=>!p.cpu):null);
+  const me=shMe();
   let g=x.createRadialGradient(600,180,40,600,300,780);g.addColorStop(0,'#1a7a57');g.addColorStop(.55,'#0b3d2e');g.addColorStop(1,'#04190f');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(232,185,49,.6)';x.lineWidth=3;x.beginPath();x.roundRect(18,18,W-36,H-36,26);x.stroke();
   const gold=(y0,y1)=>{const q=x.createLinearGradient(0,y0,0,y1);q.addColorStop(0,'#fff6c8');q.addColorStop(.5,'#f2c94c');q.addColorStop(1,'#c8901a');return q};
@@ -2498,7 +2501,7 @@ async function resultImage(){
   const st=STAGE[S.stage];if(st)txt(`★ ${st.t}`,W-56,142,`700 20px ${ZM}`,'#ffe08a','right');
   let head,sub;
   if(me){const r=rk.indexOf(me);head=r===0?'1位!':`${r+1}位`;sub=`${me.name}  最終 ${fmt(tot(me))}`}
-  else{head='WINNER';sub=`${rk[0].name}  最終 ${fmt(tot(rk[0]))}`}
+  else{head='WINNER';sub=`${shName(rk[0],me,show)}  最終 ${fmt(tot(rk[0]))}`}
   txt(head,56,252,`96px ${DG}`,gold(170,252),'left','#6b4a0a');
   x.font=`96px ${DG}`;const hw=x.measureText(head).width;
   txt(fit(sub,`900 34px ${ZM}`,W-56-(56+hw+30)),56+hw+30,240,`900 34px ${ZM}`,'#fff');
@@ -2510,7 +2513,7 @@ async function resultImage(){
     x.fillStyle=medal[i];x.beginPath();x.arc(56+44,y+rh/2,24,0,7);x.fill();
     txt(String(i+1),100,y+rh/2+11,`30px ${DG}`,'#2a1d00','center');
     x.fillStyle=p.color;x.beginPath();x.arc(166,y+rh/2,13,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
-    txt(fit(p.name+(p.cpu?' (CPU)':''),`900 ${fs}px ${ZM}`,520),194,y+rh/2+10,`900 ${fs}px ${ZM}`,'#fff');
+    txt(fit(shName(p,me,show)+(p.cpu&&!shMasked(p,me)?' (CPU)':''),`900 ${fs}px ${ZM}`,520),194,y+rh/2+10,`900 ${fs}px ${ZM}`,'#fff');
     txt(fmt(tot(p)),W-84,y+rh/2+12,`${fs+4}px ${DG}`,i===0?'#f2c94c':'#ffe9a8','right');
   });
   txt('#カジノラン',56,H-42,`900 24px ${ZM}`,'#ffe08a');
@@ -2520,15 +2523,24 @@ async function resultImage(){
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 async function openShareImg(){
   if(!S)return;
-  const o=$('#shImg');$('#shPrev').innerHTML='<div class="onspin"></div>';o.classList.add('show');
-  const im=await resultImage(),file=new File([im.blob],'casino-run-result.png',{type:'image/png'});
-  const canFile=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
-  $('#shPrev').innerHTML=`<img src="${im.url}" alt="ゲーム結果の画像">`;
-  const tx=resultText(true),full=`${tx}\n${SITE}\n#カジノラン`;
-  $('#shHint').textContent=canFile?'「Xに投稿」を押すと共有メニューが開きます。Xを選ぶと、画像つきで投稿できます。':'「Xに投稿」を押すと画像を保存してXの投稿画面を開きます。保存された画像を投稿に添付してください。';
-  $('#shX').onclick=async()=>{if(canFile){try{await navigator.share({files:[file],text:full})}catch(e){}}else{saveBlob(im.blob,'casino-run-result.png');setTimeout(()=>xPost(tx,SITE),300)}};
+  const me=shMe(),any=S.players.some(p=>shMasked(p,me));
+  $('#shNamesL').hidden=!any;$('#shNames').checked=false;
+  $('#shImg').classList.add('show');
+  let im,file,canFile=false;
+  const build=async()=>{
+    const show=$('#shNames').checked;
+    $('#shPrev').innerHTML='<div class="onspin"></div>';
+    im=await resultImage(show);file=new File([im.blob],'casino-run-result.png',{type:'image/png'});
+    canFile=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
+    $('#shPrev').innerHTML=`<img src="${im.url}" alt="ゲーム結果の画像">`;
+    $('#shHint').textContent=canFile?'「Xに投稿」を押すと共有メニューが開きます。Xを選ぶと、画像つきで投稿できます。':'「Xに投稿」を押すと画像を保存してXの投稿画面を開きます。保存された画像を投稿に添付してください。';
+  };
+  $('#shNames').onchange=build;
+  await build();
+  const show=()=>$('#shNames').checked;
+  $('#shX').onclick=async()=>{const tx=resultText(true,show());if(canFile){try{await navigator.share({files:[file],text:`${tx}\n${SITE}\n#カジノラン`})}catch(e){}}else{saveBlob(im.blob,'casino-run-result.png');setTimeout(()=>xPost(tx,SITE),300)}};
   $('#shSave').onclick=()=>{saveBlob(im.blob,'casino-run-result.png');toast('画像を保存しました')};
-  $('#shOther').onclick=async()=>{if(canFile){try{await navigator.share({files:[file],text:`${resultText()}\n${SITE}`})}catch(e){}}else shareAny('CASINO RUN カジノランの結果',resultText(),SITE)};
+  $('#shOther').onclick=async()=>{const tx=resultText(false,show());if(canFile){try{await navigator.share({files:[file],text:`${tx}\n${SITE}`})}catch(e){}}else shareAny('CASINO RUN カジノランの結果',tx,SITE)};
 }
 $('#shClose').onclick=()=>$('#shImg').classList.remove('show');
 $('#shImg').onclick=e=>{if(e.target.id==='shImg')$('#shImg').classList.remove('show')};
