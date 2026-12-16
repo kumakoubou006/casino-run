@@ -1298,7 +1298,7 @@ const ITEMS=[
   {k:'magnet',t:'マグネット',d:'ルーレットで狙った数字の近くに止める。1枚±3、2枚±2、3枚±1、4枚でぴったり。0・00は狙えない。使う枚数が多いほどバレやすい(15〜60%)。VIPルームでは使えない',price:3500,n:1,max:4,w:2},
   {k:'glove',t:'イカサマ師の手袋',d:'次にイカサマ(イカサマ賽・隠しふだ・マグネット)をしたとき、絶対にバレない',price:6000,n:1,max:1,w:1},
   {k:'insurance',t:'保険証書',d:'借金返済ゾーン行きを1回取り消し、5,000crを残す(損をする前が5,000cr未満ならその額)',price:7000,n:1,max:1,w:1},
-  {k:'retry',t:'リプレイチケット',d:'ギャンブル・カジノバトルで負けたとき(進むときの失敗も)、その結果を取り消してもう一度挑戦できる。1回使い切り',price:5000,n:1,max:1,w:2},
+  {k:'retry',t:'リプレイチケット',d:'ギャンブル・カジノバトル・進むときのギャンブルで、結果が出た直後に使える。勝っても負けても、その結果を取り消してもう一度挑戦できる。1回使い切り',price:5000,n:1,max:1,w:2},
   {k:'glasses',t:'透視メガネ',d:'ハイローで次のカードを1回のぞける',price:3000,n:1,max:1,w:2},
   {k:'guard',t:'用心棒',d:'カジノバトルや妨害(ちょっかいマス・妨害アイテム・罠)を1回防ぐ',price:3000,n:1,max:1,w:2},
   {k:'steal',t:'横取りの手',d:'好きな相手のアイテムを1つ奪う(手番の最初に使う)',price:4000,n:1,max:1,w:2,act:1},
@@ -1528,9 +1528,9 @@ async function lose(p,amt,why){
   renderPlayers();renderTurn();flash(p,-amt);sfx('lose');log(`${p.name}:${why} −${fmt(amt)}`);
   return amt;
 }
-async function askRetry(p,what,cpuUse){
+async function askRetry(p,what,cpuUse,good){
   if(!(p.items.retry>0)||!S||S.over)return false;
-  openModal('リプレイチケットを使う?',`<div class="evcard bad">${ico('retry','ic hero')}<div class="q">${esc(what)}</div><p>${who(p)}:リプレイチケットを使うと、この結果を取り消してもう一度挑戦できます。</p></div><div class="acts"><button class="ghost" id="rtN">使わない</button><button id="rtY">リプレイ!(のこり${p.items.retry}枚)</button></div>`);
+  openModal('リプレイチケットを使う?',`<div class="evcard${good?'':' bad'}">${ico('retry','ic hero')}<div class="q">${esc(what)}</div><p>${who(p)}:この結果で決めますか?リプレイチケットを使うと、結果を取り消してもう一度挑戦できます。</p></div><div class="acts"><button class="ghost" id="rtN">この結果で決める</button><button id="rtY">リプレイ!(のこり${p.items.retry}枚)</button></div>`);
   const r=await choose(['rtN','rtY'],p,()=>cpuUse?'rtY':'rtN');closeModal();
   if(r!=='rtY')return false;
   p.items.retry--;renderPlayers();sfx('item');log(`${p.name}:リプレイチケットを使った!`);toast('リプレイ!');
@@ -1602,7 +1602,7 @@ async function play(game){
   const g=S;g.busy=true;renderTurn();
   const p=g.players[g.cur];
   let steps=await MOVES[game](p);
-  while(S===g&&game!=='dice'&&steps!==null&&steps<=0&&await askRetry(p,steps<0?`${steps}マス(後ろに戻る)`:'0マス(進めない)',Math.random()<.75)){
+  while(S===g&&game!=='dice'&&steps!==null&&!p.voidWin&&await askRetry(p,steps<0?`${-steps}マス戻る`:steps===0?'0マス(進めない)':`${steps}マス進む`,steps<=0?Math.random()<.75:steps<=2&&Math.random()<.5,steps>0)){
     const again=await MOVES[game](p);
     if(again===null){p.items.retry++;renderPlayers();log(`${p.name}:リプレイチケットは使わずに戻した`);break}
     steps=again;
@@ -1861,7 +1861,7 @@ async function gambleSquare(p,vip){
   for(;;){
     S.vip=vip;try{net=await g.f(p)}finally{if(S)S.vip=false}
     if(!S)return;
-    if(net<0&&!p.voidWin&&await askRetry(p,`${g.t}で −${fmt(-net)}`,-net>=2000))continue;
+    if(!p.voidWin&&await askRetry(p,`${g.t}:${net>0?'+'+fmt(net):net<0?'−'+fmt(-net):'±0'}`,net<=-2000,net>0))continue;
     break;
   }
   await settle(p,net,(vip?'VIP ':'')+g.t);
@@ -1944,7 +1944,7 @@ async function battle(parent,others,why){
   }
   await act(parent,'精算する');closeModal();
   let rp=null;
-  for(let i=0;i<parts.length&&!rp;i++){const q=parts[i];if(nets[i]<0&&!q.voidWin&&q.items.retry>0&&await askRetry(q,`カジノバトルで −${fmt(-nets[i])}`,-nets[i]>=2000))rp=q}
+  for(let i=0;i<parts.length&&!rp;i++){const q=parts[i],v=nets[i];if(!q.voidWin&&q.items.retry>0&&await askRetry(q,`カジノバトル:${v>0?'+'+fmt(v):v<0?'−'+fmt(-v):'±0'}`,v<=-2000,v>0))rp=q}
   if(!rp)break;
   log(`${rp.name}のリプレイチケットで、カジノバトルをやり直し!`);
   openModal(`カジノバトル:${B.t}(リプレイ)`,`<p class="note">${who(rp)} のリプレイチケットで勝負をやり直し!賭け金は1人 ${fmt(bet)} のまま。</p><div id="dp"></div><div class="bl">${parts.map((q,i)=>`<div class="bp" id="bp${i}"><div class="bn">${who(q)}</div><div class="bz" id="bz${i}"></div><div class="bh" id="bh${i}"></div></div>`).join('')}</div><div id="bx"></div><div class="res" id="res"></div><div class="acts"><button id="go">勝負開始</button></div>`);
