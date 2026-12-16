@@ -1235,7 +1235,7 @@ function rulesHTML(){
     ['アイテム',`
       <p class="rnote">持てるのは<b>3種類</b>まで。同じアイテムは何個でも1種類として数えます。ショップ・アイテムマス・イベントで手に入ります。</p>
       <h4>進むときに使う</h4>${it(['shigoro','hifumi','exact','d10','plus'])}
-      <h4>ギャンブルで使う</h4>${it(['lucky','card','magnet','glasses','coin','sake','glove'])}
+      <h4>ギャンブルで使う</h4>${it(['retry','lucky','card','magnet','glasses','coin','sake','glove'])}
       <h4>身を守る</h4>${it(['insurance','guard','tabako'])}
       <h4>相手をじゃまする(手番の最初に「アイテムを使う」)</h4>${it(['steal','swap','trap','accuse','collector'])}`],
     ['その他',`
@@ -1298,6 +1298,7 @@ const ITEMS=[
   {k:'magnet',t:'マグネット',d:'ルーレットで狙った数字の近くに止める。1枚±3、2枚±2、3枚±1、4枚でぴったり。0・00は狙えない。使う枚数が多いほどバレやすい(15〜60%)。VIPルームでは使えない',price:3500,n:1,max:4,w:2},
   {k:'glove',t:'イカサマ師の手袋',d:'次にイカサマ(イカサマ賽・隠しふだ・マグネット)をしたとき、絶対にバレない',price:6000,n:1,max:1,w:1},
   {k:'insurance',t:'保険証書',d:'借金返済ゾーン行きを1回取り消し、5,000crを残す(損をする前が5,000cr未満ならその額)',price:7000,n:1,max:1,w:1},
+  {k:'retry',t:'もう一回券',d:'ギャンブルで負けたとき(進むときの失敗も)、その結果を取り消してもう一度挑戦できる。1回使い切り',price:5000,n:1,max:1,w:2},
   {k:'glasses',t:'透視メガネ',d:'ハイローで次のカードを1回のぞける',price:3000,n:1,max:1,w:2},
   {k:'guard',t:'用心棒',d:'カジノバトルや妨害(ちょっかいマス・妨害アイテム・罠)を1回防ぐ',price:3000,n:1,max:1,w:2},
   {k:'steal',t:'横取りの手',d:'好きな相手のアイテムを1つ奪う(手番の最初に使う)',price:4000,n:1,max:1,w:2,act:1},
@@ -1331,6 +1332,7 @@ steal:`<path d="M4 18c3-1 6 0 8 2l1-9.5a1.6 1.6 0 0 1 3.2.2l-.2 7 1-10a1.6 1.6 0
 swap:`<path d="M2 9h28v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6z" fill="#ffd60a" stroke="#7a6200" stroke-width="1.3"/><path d="M8 13.5h13l-3-3M24 18.5H11l3 3" stroke="#3a2a00" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 trap:`<ellipse cx="16" cy="24" rx="13" ry="4" fill="#5a4a3a"/><path d="M4 23a12 12 0 0 1 24 0" fill="none" stroke="#888" stroke-width="2.4"/><path d="${[...Array(7)].map((_,i)=>{const a=Math.PI*(i+.5)/7,x=16-12*Math.cos(a),y=23-12*Math.sin(a),x2=16-8*Math.cos(a),y2=23-8*Math.sin(a);return`M${x.toFixed(1)} ${y.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`}).join('')}" stroke="#ccc" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="23" r="3" fill="#e8b931" stroke="#7a5208"/>`,
 accuse:`<rect x="3" y="8" width="26" height="18" rx="2" fill="#fbf6e6" stroke="#7a6a50" stroke-width="1.3"/><path d="M3 9l13 9 13-9" stroke="#7a6a50" stroke-width="1.3" fill="none"/><circle cx="16" cy="18" r="5" fill="#c1121f" stroke="#6e0b12"/><path d="M16 15v3.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="20.6" r=".95" fill="#fff"/>`,
+retry:`<path d="M2 9h28v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6z" fill="#ff7eb6" stroke="#7a1f4a" stroke-width="1.3"/><path d="M20.5 12.2a6 6 0 1 0 1.4 5.3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M18.5 9.6l3.9 2.4-3.4 3.1z" fill="#fff"/><text x="16" y="18.4" font-size="6" font-weight="900" text-anchor="middle" fill="#fff">1</text>`,
 collector:`<path d="M12 6h8l-2 4c6 2 10 7 10 12 0 5-5 7-12 7S4 27 4 22c0-5 4-10 10-12z" fill="#c8a165" stroke="#6b4a1b" stroke-width="1.3"/><path d="M11.5 9.6h9" stroke="#6b4a1b" stroke-width="2"/><text x="16" y="24.5" font-size="10" font-weight="900" text-anchor="middle" fill="#3a2205">¥</text><path d="M23 3l3 3m0-3l-3 3" stroke="#e63946" stroke-width="1.6"/>`
 }})();
 const ico=(k,cls='ic')=>ICO[k]?`<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">${ICO[k]}</svg>`:'';
@@ -1526,6 +1528,14 @@ async function lose(p,amt,why){
   renderPlayers();renderTurn();flash(p,-amt);sfx('lose');log(`${p.name}:${why} −${fmt(amt)}`);
   return amt;
 }
+async function askRetry(p,what,cpuUse){
+  if(!(p.items.retry>0)||!S||S.over)return false;
+  openModal('もう一回券を使う?',`<div class="evcard bad">${ico('retry','ic hero')}<div class="q">${esc(what)}</div><p>${who(p)}:もう一回券を使うと、この結果を取り消してもう一度挑戦できます。</p></div><div class="acts"><button class="ghost" id="rtN">使わない</button><button id="rtY">もう一回!(のこり${p.items.retry}枚)</button></div>`);
+  const r=await choose(['rtN','rtY'],p,()=>cpuUse?'rtY':'rtN');closeModal();
+  if(r!=='rtY')return false;
+  p.items.retry--;renderPlayers();sfx('item');log(`${p.name}:もう一回券を使った!`);toast('もう一回!');
+  return true;
+}
 async function settle(p,net,name){
   if(p.voidWin){p.voidWin=false;if(net>0){log(`${p.name}:イカサマがバレたので勝ち分 ${fmt(net)} は没収`);net=0}}
   if(net>0){if(p.drunk){net*=2;log(`${p.name}:お酒の効果で勝ち分が2倍`)}if(stg('carpet'))net=Math.round(net*1.2/100)*100;gain(p,net,`${name}で勝ち`);sfx('win');if(net>=8000)confetti(50)}
@@ -1592,6 +1602,11 @@ async function play(game){
   const g=S;g.busy=true;renderTurn();
   const p=g.players[g.cur];
   let steps=await MOVES[game](p);
+  while(S===g&&game!=='dice'&&steps!==null&&steps<=0&&await askRetry(p,steps<0?`${steps}マス(後ろに戻る)`:'0マス(進めない)',Math.random()<.75)){
+    const again=await MOVES[game](p);
+    if(again===null){p.items.retry++;renderPlayers();log(`${p.name}:もう一回券は使わずに戻した`);break}
+    steps=again;
+  }
   if(game==='dice'&&steps>0&&stg('highway')){steps++;log(`${p.name}:追い風で +1マス`)}
   if(S!==g)return;
   if(steps===null){g.busy=false;renderTurn();log(`${p.name}:進み方を選び直し`);return}
@@ -1842,7 +1857,13 @@ async function gambleSquare(p,vip){
   closeModal();
   if(r==='gn'){log(`${p.name}:${g.t}を見送った`);return}
   S.vip=vip;
-  let net;try{net=await g.f(p)}finally{S.vip=false}
+  let net;
+  for(;;){
+    S.vip=vip;try{net=await g.f(p)}finally{if(S)S.vip=false}
+    if(!S)return;
+    if(net<0&&!p.voidWin&&await askRetry(p,`${g.t}で −${fmt(-net)}`,-net>=2000))continue;
+    break;
+  }
   await settle(p,net,(vip?'VIP ':'')+g.t);
 }
 async function vipSquare(p){
