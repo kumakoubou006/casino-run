@@ -1546,10 +1546,16 @@ async function addItem(p,k,src){
 }
 
 /* ================= ターン進行 ================= */
-const nextOf=p=>{const n=N[p.node];return n.next.length>1?(p.fork??n.next[0]):n.next[0]};
+const nextOf=p=>{const n=N[p.node];return n.next.length>1?(n.next.includes(p.fork)?p.fork:n.next[0]):n.next[0]};
+async function branchToss(p){
+  const lb=N[p.node].lab;
+  const h=await quickCoin(p,`分岐:表なら「${lb[0]}」、裏なら「${lb[1]}」`,null);
+  p.fork=N[p.node].next[h?0:1];log(`${p.name}:分岐で${lb[h?0:1]}へ`);
+}
 async function moveSteps(p,n){
   let dir=Math.sign(n),left=Math.abs(n);
   const d=T(Math.max(45,210-Math.abs(n)*5));
+  if(dir>0&&N[p.node].next.length>1&&!N[p.node].next.includes(p.fork))await branchToss(p);
   while(left>0){
     if(dir>0){const nx=nextOf(p);p.node=nx;p.trail.push(nx);if(p.trail.length>400)p.trail.splice(0,200)}
     else{if(p.trail.length<=1)break;p.trail.pop();p.node=p.trail.at(-1)}
@@ -1558,11 +1564,7 @@ async function moveSteps(p,n){
     if(dir>0){
       if(t==='S'){{const v=LAP_BONUS*(stg('desert')?2:1);gain(p,v,'スタート通過で周回ボーナス');toast(`周回ボーナス +${fmt(v)}`)}}
       if(t==='K'){{const v=GATE_BONUS*(stg('desert')?2:1);gain(p,v,'ゲート通過ボーナス');toast(`ゲート通過 +${fmt(v)}`)}}
-      if(t==='B'){
-        const lb=N[p.node].lab;
-        const h=await quickCoin(p,`分岐:表なら「${lb[0]}」、裏なら「${lb[1]}」`,null);
-        p.fork=N[p.node].next[h?0:1];log(`${p.name}:分岐で${lb[h?0:1]}へ`);
-      }
+      if(t==='B')await branchToss(p);
       if(t==='H'&&left>0&&!atGoal)p.passedShop=true;
     }
     if(atGoal){await reachGoal(p);return}
@@ -1698,7 +1700,7 @@ async function useAct(p,k){
   if(await guarded(tg,p,IT[k].t))return;
   let msg='';
   if(k==='steal'){const t=takeItem(tg,p);msg=t?`${tg.name} から「${t}」を奪った`:`${tg.name} はアイテムを持っていなかった`}
-  else if(k==='swap'){[p.node,tg.node]=[tg.node,p.node];[p.trail,tg.trail]=[tg.trail,p.trail];msg=`${tg.name} と位置を入れ替えた`;renderAll();follow(p.node)}
+  else if(k==='swap'){[p.node,tg.node]=[tg.node,p.node];[p.trail,tg.trail]=[tg.trail,p.trail];[p.fork,tg.fork]=[tg.fork,p.fork];msg=`${tg.name} と位置を入れ替えた`;renderAll();follow(p.node)}
   else if(k==='accuse'){
     const ch=['shigoro','hifumi','card','magnet'].filter(x=>tg.items[x]>0);
     if(ch.length){ch.forEach(x=>tg.items[x]=0);renderAll();const x=await lose(tg,5000,`${p.name}に告発された`);gain(p,x,'告発成功');msg=`告発成功!${tg.name} のイカサマ道具を没収`}
@@ -1856,10 +1858,10 @@ async function toDebt(p){
   }
   await notice(p,'借金発生',`<div class="evcard bad"><div class="q">${fmt(p.credits)}</div><p>${who(p)} の所持金がマイナスに…借金返済ゾーンへ連行</p></div>`);
   log(`${p.name}:借金返済ゾーンへ`);
-  p.debt=true;p.saved={node:p.node,trail:[...p.trail]};renderAll();
+  p.debt=true;p.saved={node:p.node,trail:[...p.trail],fork:p.fork};renderAll();
 }
 function release(p){
-  p.debt=false;p.node=p.saved.node;p.trail=p.saved.trail;p.saved=null;
+  p.debt=false;p.node=p.saved.node;p.trail=p.saved.trail;p.fork=p.saved.fork??null;p.saved=null;
   log(`${p.name}:返済ゾーンから元のマスへ戻った`);renderAll();follow(p.node);
 }
 async function debtTurn(p){
