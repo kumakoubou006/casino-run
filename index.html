@@ -204,6 +204,23 @@ body.guest #againBtn,body.guest #toSetup{display:none}
 .xbtn{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 0 rgba(0,0,0,.4)}.xbtn:hover{background:#1a1a1a}
 .xlogo{width:18px;height:18px;flex:none}
 .author{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.2)}.author b{color:var(--gold)}.author:hover{background:rgba(0,0,0,.65)}
+#cfm{z-index:95}.cfmbox{max-width:440px}.cfmbox p{line-height:1.7}#cfmA{flex-wrap:wrap}#cfmA button{flex:1 1 160px}button.danger{border-color:#ff8a8a;color:#ffd0d0}button.danger:not(.ghost){background:#c1121f;color:#fff}
+#setupView{z-index:12}.svhd{position:sticky;top:-20px;z-index:3;background:#e8b931;color:#2a1d00;font-weight:900;border-radius:12px;padding:8px 12px;margin:-4px 0 10px;text-align:center;font-size:14px}
+#svC{opacity:.95}#setupView #startBtn,#setupView #nbClose,#setupView .shrow,#setupView .nbrow button,#setupView #reroll{display:none}
+#chatBtn{position:fixed;right:14px;bottom:18px;z-index:70;width:56px;height:56px;border-radius:50%;font-size:24px;padding:0;min-height:0;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+#chatBadge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#d62839;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+#chatBadge[hidden]{display:none}
+#chatPop{position:fixed;right:78px;bottom:26px;z-index:70;max-width:min(320px,calc(100vw - 100px));background:#fff;color:#1b1b1b;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer;animation:popin .2s}
+@keyframes popin{from{transform:scale(.8);opacity:0}}
+#chatBox{position:fixed;right:14px;bottom:84px;z-index:71;width:min(360px,calc(100vw - 28px));max-height:min(480px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--card);border:1px solid rgba(232,185,49,.5);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.55);overflow:hidden}
+#chatBox[hidden]{display:none}
+.chd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.1)}.chd b{color:var(--gold)}.chd button{min-height:34px;width:34px;padding:0}
+#chatLog{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.cm{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;align-self:flex-start;max-width:88%;word-break:break-word}.cm b{display:block;font-size:12px}.cm.me{align-self:flex-end;background:rgba(232,185,49,.2)}
+#chatQ{display:flex;gap:6px;overflow-x:auto;padding:6px 10px}#chatQ button{flex:none;min-height:32px;font-size:13px;padding:0 10px;border-radius:999px}
+#chatF{display:flex;gap:6px;padding:8px 10px 10px}#chatIn{flex:1;min-width:0;font:inherit;font-size:16px;min-height:42px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#0a3a2c;color:var(--ink);padding:0 10px}#chatF button{min-height:42px}
+@media(max-width:720px){#chatBtn{bottom:auto;top:92px;right:10px;width:44px;height:44px;font-size:19px}#chatPop{bottom:auto;top:96px;right:62px;border-radius:14px 4px 14px 14px}#chatBox{bottom:auto;top:144px;right:10px;max-height:calc(100vh - 300px)}}
+body.online #newBtn{position:relative;z-index:11}
 .it{font-size:12px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap}
 #drink{min-height:34px;font-size:13px;padding:0 12px}
 #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -506,6 +523,11 @@ select{width:auto}
     <a class="author" href="https://x.com/kuma_koubou006" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="xlogo"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>作者 <b>@kuma_koubou006</b></span></a>
   </div>
 </div>
+<div class="ov" id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfmT"><div class="box cfmbox"><h2 id="cfmT"></h2><p id="cfmP"></p><div class="acts" id="cfmA"></div></div></div>
+<div class="ov" id="setupView" role="dialog" aria-modal="true" aria-label="ホストの準備画面"><div class="box"><div class="svhd">👀 ホストが準備しています(見るだけ・操作はできません)</div><div id="svC" inert></div><div class="acts"><button class="ghost" id="svLeave">部屋を出る</button></div></div></div>
+<button id="chatBtn" hidden aria-label="チャットを開く">💬<span id="chatBadge" hidden></span></button>
+<div id="chatPop" hidden></div>
+<div id="chatBox" hidden role="dialog" aria-label="チャット"><div class="chd"><b>チャット</b><button class="ghost" id="chatX" aria-label="閉じる">×</button></div><div id="chatLog" aria-live="polite"></div><div id="chatQ"></div><form id="chatF"><input id="chatIn" maxlength="80" placeholder="メッセージを入力" autocomplete="off" aria-label="メッセージ"><button>送信</button></form></div>
 <div class="ov" id="online" role="dialog" aria-modal="true" aria-labelledby="onT">
   <div class="box">
     <h2 id="onT">オンライン対戦</h2>
@@ -1192,7 +1214,7 @@ function rulesHTML(){
       <h4>イカサマ</h4><ul class="rul"><li>シゴロ賽・ヒフミ賽・隠しふだ・マグネットはイカサマ道具。使うたびに${Math.round(CATCH*100)}%の確率でバレる(イカサマ師の手袋があれば1回バレない)。</li><li>バレると、その勝負の勝ちは無効になり、あとで<b>${fmt(PENALTY)}</b>没収。</li><li>マグネットは使う枚数が多いほどバレやすく、0・00は狙えない。</li><li>VIPルームではイカサマ道具は使えない。</li></ul>
       <h4>借金返済ゾーン</h4><ul class="rul"><li>クレジットがマイナスになると、盤から離れて返済ゾーンへ。</li><li>毎ターン、サイコロ×1,000crを回収できる。ギャンブルにも1回挑戦できる。</li><li>返し終わっても残って稼げるが、初期クレジットを超えると盤に戻る。</li><li>保険証書があれば、返済ゾーン行きを1回取り消せる。</li></ul>
       <h4>ステージ効果</h4><p class="rnote">マップごとに特別ルールがあります(準備画面でON/OFF)。ゲーム中は上の★を押すと確認できます。</p>
-      <h4>オンライン対戦</h4><ul class="rul"><li>ホームの「オンライン対戦」から部屋を作り、招待リンクを送ると友だちと遊べます。</li><li>ランダムマッチでは、待っている人どうしで自動で対戦が始まります。</li><li>途中で接続が切れた人の席は、CPUが代わりに遊びます。</li></ul>`]
+      <h4>オンライン対戦</h4><ul class="rul"><li>ホームの「オンライン対戦」から部屋を作り、招待リンクを送ると友だちと遊べます。</li><li>ランダムマッチでは、待っている人どうしで自動で対戦が始まります。</li><li>途中で接続が切れた人の席は、CPUが代わりに遊びます。</li><li>ホストが抜けると、残っている参加者のだれかが自動で新しいホストになります(ホストは抜けるときに「全員で解散」も選べます)。</li><li>右上の💬ボタンでチャットができます。</li></ul>`]
   ];
   return`<div class="rtabs" role="tablist">${tabs.map((t,i)=>`<button class="ghost rtb${i?'':' sel'}" role="tab" data-i="${i}">${t[0]}</button>`).join('')}</div>${tabs.map((t,i)=>`<div class="rpane" data-i="${i}" ${i?'hidden':''}>${t[1]}</div>`).join('')}`;
 }
@@ -1339,7 +1361,7 @@ async function rollInto(box,count,sz,kind='normal'){
   const side=$('#dieBox');if(side&&side!==box)side.innerHTML=dieHTML(d[0]);
   return d;
 }
-function openModal(title,html){ACTOR=S&&S.players?S.players[S.cur]:null;ctlMark(live()&&!MLOCAL&&!!(ACTOR&&ACTOR.net),ACTOR);$('#mPeek').hidden=!S||S.over||$('#home').classList.contains('show')||$('#setup').classList.contains('show');$('#mT').textContent=title;$('#mB').innerHTML=html;$('#modal').classList.remove('peek');$('#peekBar').hidden=true;$('#modal').classList.add('show');$('#modal .box').scrollTop=0}
+function openModal(title,html){if(QUIT&&!MLOCAL)return;ACTOR=S&&S.players?S.players[S.cur]:null;ctlMark(live()&&!MLOCAL&&!!(ACTOR&&ACTOR.net),ACTOR);$('#mPeek').hidden=!S||S.over||$('#home').classList.contains('show')||$('#setup').classList.contains('show');$('#mT').textContent=title;$('#mB').innerHTML=html;$('#modal').classList.remove('peek');$('#peekBar').hidden=true;$('#modal').classList.add('show');$('#modal .box').scrollTop=0}
 const closeModal=()=>{const wl=MLOCAL;MLOCAL=false;$('#modal').classList.remove('show','peek','nctl');$('#peekBar').hidden=true;if(wl&&NET.pendM){const m=NET.pendM;NET.pendM=null;setTimeout(()=>applyM(m))}};
 function waitClick(el,auto){return new Promise(res=>{el.onclick=()=>{el.onclick=null;res()};if(auto)setTimeout(()=>{if(el.onclick)el.onclick()},auto)})}
 async function act(p,label){
@@ -2332,7 +2354,7 @@ function markSetup(anim){
 }
 function stageHud(){const h=$('#hudS'),st=S&&STAGE[S.stage];h.hidden=!st;if(st){h.innerHTML=`<b>★</b>${st.t}`;h.title=st.d;h.onclick=()=>toast(`ステージ効果「${st.t}」:${st.d}`)}}
 function startGame(cfg){
-  lastCfg=cfg;
+  lastCfg=cfg;QUIT=false;
   if(NET.on&&NET.host)netStart(cfg);
   applyMap(cfg.map);buildMap();
   S={traps:{},stage:cfg.stageFx?cfg.map.th:'',startCr:cfg.credits,exact:cfg.exact,round:1,maxRound:cfg.rounds,jackpot:JP_SEED*(cfg.stageFx&&cfg.map.th==='island'?2:1),vip:false,goal:0,dist:[],
@@ -2354,10 +2376,6 @@ $('#startBtn').onclick=()=>{
 };
 $('#againBtn').onclick=()=>startGame({...lastCfg,map:genMap(lastCfg.mapIdx)});
 $('#toSetup').onclick=()=>{$('#result').classList.remove('show');$('#setup').classList.add('show');newDraft()};
-$('#newBtn').onclick=()=>{
-  if(S&&S.busy&&!S.over){log('ターンが終わってから押してください');return}
-  showHome();
-};
 function showHome(){$('#modal').classList.remove('show','peek');$('#peekBar').hidden=true;$('#hResume').hidden=!(S&&!S.over);$('#setup').classList.remove('show');$('#home').classList.add('show')}
 $('#hStart').onclick=()=>{startAudio();if(NET.on&&!NET.host)netLeave();$('#home').classList.remove('show');$('#setup').classList.add('show');newDraft()};
 $('#hResume').onclick=()=>{startAudio();$('#home').classList.remove('show')};
@@ -2379,6 +2397,7 @@ function settingsModal(){
 document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>play(b.dataset.g));
 $('#debtBtn').onclick=debtPlay;
 /* ================= オンライン対戦(P2P・サーバー代なし) ================= */
+var QUIT=false;addEventListener('unhandledrejection',e=>{if(QUIT||!S)e.preventDefault()});
 const NET={on:false,host:false,self:'',hostId:'',room:null,send:null,mode:'',rid:'',started:false,inited:false,lastM:'',lastS:'',tm:0,pendM:null,lob:null,first:0,mt:0,ht:0,guests:new Map(),auto:null,hostName:''};
 const APP_ID='casino-run-jp-v1';
 const QS=new URLSearchParams(location.search);
@@ -2407,6 +2426,7 @@ async function netLeave(){
   Object.assign(NET,{on:false,host:false,room:null,send:null,mode:'',hostId:'',started:false,inited:false,lob:null,tm:0,auto:null});NET.guests.clear();
   SP.forEach((s,i)=>{if(s.net){SP[i]={name:DEF_NAMES[i],cpu:true,color:s.color}}});
   $('#netbox').hidden=true;document.body.classList.remove('guest');markSetup();
+  $('#setupView').classList.remove('show');$('#svC').innerHTML='';NET.lastSU='';chatVis();
   if(r)try{await r.leave()}catch(e){}
 }
 
@@ -2450,14 +2470,14 @@ function resultText(short){
 }
 $('#rsX').onclick=()=>xPost(resultText(true),SITE);
 $('#rsShare').onclick=()=>shareAny('CASINO RUN カジノランの結果',resultText(),SITE);
-$('#nbClose').onclick=()=>{netLeave();toast('部屋を閉じました')};
+$('#nbClose').onclick=()=>{NET.send({t:'bye',end:true});setTimeout(()=>{netLeave();toast('部屋を閉じました')},300)};
 
 /* ---- ホスト ---- */
 async function hostRoom(rid,o={}){
   onMsg('部屋を用意しています…');
   try{await netJoin(rid)}catch(e){return onFail()}
   if(!await relayCheck())return onFail();
-  NET.host=true;NET.mode=o.auto?'auto':'host';NET.hostName=myName();
+  NET.host=true;NET.mode=o.auto?'auto':'host';NET.hostName=myName();chatVis();
   const hi=SP.findIndex(s=>!s.net&&!s.cpu);SP[hi<0?0:hi].name=NET.hostName;SP[hi<0?0:hi].cpu=false;
   if(o.auto){
     NET.auto={want:o.expect,t0:Date.now()};onMsg('対戦相手とつないでいます…');
@@ -2497,15 +2517,15 @@ async function joinAsGuest(rid){
   if(!rid)return;
   onMsg(`部屋 ${rid} につないでいます…`);
   try{await netJoin(rid)}catch(e){return onFail()}
-  NET.mode='guest';NET.myName=myName();
+  NET.mode='guest';NET.myName=myName();chatVis();
   if(!await relayCheck())return onFail();
   const hello=()=>{if(NET.mode==='guest'&&!NET.hostId)NET.send({t:'hello',name:NET.myName,tok:myTok()})};
   hello();NET.ht=setInterval(hello,2500);
   setTimeout(()=>{if(NET.on&&NET.mode==='guest'&&!NET.hostId)onMsg('ホストが見つかりません。招待リンクが正しいか、ホストが部屋を開いたままか確かめてください。(ネットワークによってはつながらないこともあります)')},30000);
 }
 function guestStart(cfg){
-  lastCfg=cfg;applyMap(cfg.map);buildMap();S=null;NET.inited=false;NET.started=true;NET.pendM=null;
-  $('#log').innerHTML='';['#setup','#result','#modal','#home','#online'].forEach(s=>$(s).classList.remove('show'));
+  lastCfg=cfg;QUIT=false;applyMap(cfg.map);buildMap();S=null;NET.inited=false;NET.started=true;NET.pendM=null;
+  $('#log').innerHTML='';['#setup','#result','#modal','#home','#online','#setupView'].forEach(s=>$(s).classList.remove('show'));
   document.body.classList.add('guest');
 }
 function guestS(s){
@@ -2575,6 +2595,139 @@ function lobbyTick(){
   }
 }
 
+/* ---- 確認ダイアログ ---- */
+function confirmBox(title,text,btns){
+  return new Promise(res=>{
+    const o=$('#cfm');$('#cfmT').textContent=title;$('#cfmP').textContent=text;
+    $('#cfmA').innerHTML=btns.map(([k,l,c])=>`<button class="${c||''}" data-k="${k}">${esc(l)}</button>`).join('');
+    o.classList.add('show');
+    const done=k=>{o.classList.remove('show');res(k)};
+    $('#cfmA').querySelectorAll('button').forEach(b=>b.onclick=()=>done(b.dataset.k));
+    o.onclick=e=>{if(e.target===o)done('no')};
+    const f=$('#cfmA').querySelector('button');f&&f.focus();
+  });
+}
+/* ---- ホスト交代・解散 ---- */
+function electHost(oldId){
+  if(!S||!NET.room)return null;
+  let peers={};try{peers=NET.room.getPeers()||{}}catch(e){}
+  const ids=S.players.map(p=>p.net).filter(id=>id&&id!==oldId&&(id===NET.self||peers[id])).sort();
+  return ids[0]||null;
+}
+function migrate(oldId){
+  const nh=electHost(oldId);
+  if(!nh)return false;
+  const op=S.players.find(p=>!p.cpu&&!p.net);
+  if(nh===NET.self)becomeHost(op);
+  else{NET.hostId=nh;const np=S.players.find(p=>p.net===nh);toast(`ホストが抜けたので、${np?np.name:'ほかの人'} が新しいホストになりました`)}
+  return true;
+}
+function becomeHost(oldP){
+  const me=S.players.find(p=>p.net===NET.self);
+  let peers={};try{peers=NET.room.getPeers()||{}}catch(e){}
+  Object.assign(NET,{host:true,mode:'host',hostId:'',started:true,hostName:NET.myName,lastS:'',lastM:''});
+  clearInterval(NET.ht);
+  S.players.forEach(p=>{
+    if(p===me){p.net=null;p.cpu=false;return}
+    if(!p.cpu&&!p.net){p.cpu=true;p.away=true;log(`${p.name}(元ホスト)はCPUが代わりに遊びます`)}
+    else if(p.net&&!peers[p.net]){p.net=null;p.cpu=true;p.away=true}
+  });
+  NET.guests.clear();S.players.forEach(p=>{if(p.net)NET.guests.set(p.net,{id:p.net,name:p.name,tok:p.tok})});
+  document.body.classList.remove('guest');
+  $('#modal').classList.remove('show','peek','nctl');$('#peekBar').hidden=true;MLOCAL=false;ACTOR=null;
+  log(`${NET.myName} が新しいホストになりました`);toast('あなたが新しいホストになりました');
+  if(S.over){renderAll();netFlush();return}
+  if(S.busy){S.busy=false;log('ホスト交代のため、このターンはここまでです');afterTurn()}
+  else{renderAll();followCur();if(S.players[S.cur].cpu){const g=S;setTimeout(()=>{if(S===g&&!S.busy)cpuTurn()},T(900))}}
+  netFlush();
+}
+async function hostQuit(end){
+  QUIT=true;NET.send({t:'bye',end});$('#modal').classList.remove('show','peek','nctl');await sleep(400);await netLeave();S=null;showHome();
+  toast(end?'部屋を解散しました':'ホストを引き継いで部屋を抜けました');
+}
+function guestGone(msg){
+  netLeave();if(S)S.over=true;
+  $('#online').classList.remove('show');
+  localModal('部屋から出ました',`<p>${esc(msg)}</p>`);
+  waitClick($('#go')).then(()=>{closeModal();S=null;showHome()});
+}
+$('#newBtn').onclick=async()=>{
+  if(NET.on&&NET.started&&S&&!S.over&&NET.mode!=='lobby'){
+    if(NET.host){
+      const others=S.players.some(p=>p.net);
+      const k=await confirmBox('ホームに戻りますか?',others?'あなたはこの部屋のホストです。ほかの参加者にホストを引き継いで抜けるか、全員のゲームを終わりにするかを選んでください。':'ホームに戻ると、この部屋は閉じられます。',
+        others?[['hand','ホストを交代して抜ける'],['end','全員で解散する','ghost danger'],['no','キャンセル','ghost']]:[['end','部屋を閉じてホームへ'],['no','キャンセル','ghost']]);
+      if(k==='hand'||k==='end')hostQuit(k==='end');
+      return;
+    }
+    const k=await confirmBox('部屋を抜けますか?','ホームに戻ると、この部屋から抜けます。あなたの席はCPUが代わりに遊びます。(このタブで招待リンクを開き直すと戻れます)',[['leave','抜けてホームへ','danger'],['no','キャンセル','ghost']]);
+    if(k==='leave'){QUIT=true;await netLeave();S=null;showHome()}
+    return;
+  }
+  if(S&&S.busy&&!S.over){toast('ターンが終わってから押してください');return}
+  if(S&&!S.over){const k=await confirmBox('ホームに戻りますか?','ゲームはそのまま残ります。ホーム画面の「ゲームに戻る」で続きから遊べます。',[['ok','ホームに戻る'],['no','キャンセル','ghost']]);if(k!=='ok')return}
+  showHome();
+};
+/* ---- 準備画面の共有(ゲストは見るだけ) ---- */
+function setupHTML(){
+  const box=$('#setup .box'),c=box.cloneNode(true);
+  const os=box.querySelectorAll('select,input'),cs=c.querySelectorAll('select,input');
+  os.forEach((e,i)=>{const d=cs[i];if(!d)return;
+    if(e.tagName==='SELECT'){[...d.options].forEach((o,j)=>o.toggleAttribute('selected',j===e.selectedIndex))}
+    else if(e.type==='checkbox')d.toggleAttribute('checked',e.checked);
+    else d.setAttribute('value',e.value)});
+  return c.innerHTML;
+}
+function setupSync(force){
+  if(!(NET.on&&NET.host&&!NET.started&&NET.mode==='host'))return;
+  if(force)NET.lastSU='';
+  clearTimeout(NET.sut);NET.sut=setTimeout(()=>{const h=setupHTML();if(h!==NET.lastSU){NET.lastSU=h;NET.send({t:'setup',h})}},250);
+}
+new MutationObserver(()=>setupSync()).observe($('#setup'),{subtree:true,childList:true,attributes:true,characterData:true});
+['input','change'].forEach(ev=>$('#setup').addEventListener(ev,()=>setupSync(),true));
+function showSetupView(h){
+  const v=$('#setupView');$('#svC').innerHTML=h;
+  if(!v.classList.contains('show')){$('#online').classList.remove('show');v.classList.add('show')}
+}
+$('#svLeave').onclick=async()=>{await netLeave();$('#home').classList.add('show')};
+/* ---- チャット ---- */
+const STAMPS=['よろしく!','ナイス!','やられた…','うそでしょ!?','おめでとう!','GG!'];
+NET.chatRL=new Map();NET.unread=0;
+function chatVis(){
+  const on=NET.on&&NET.mode!=='lobby'&&NET.mode!=='';
+  document.body.classList.toggle('online',on);
+  $('#chatBtn').hidden=!on;if(!on){$('#chatBox').hidden=true;$('#chatLog').innerHTML='';NET.unread=0;chatBadge()}
+}
+function chatBadge(){const b=$('#chatBadge');b.hidden=!NET.unread;b.textContent=NET.unread>9?'9+':NET.unread}
+function chatName(){return(NET.host?NET.hostName:NET.myName)||'ゲスト'}
+function chatColor(id){if(!S)return'';const p=S.players.find(q=>id===NET.self?(NET.host?!q.net&&!q.cpu:q.net===NET.self):(q.net===id||(id===NET.hostId&&!q.net&&!q.cpu)));return p?p.color:''}
+function chatAdd(name,text,id,mine){
+  const L=$('#chatLog'),c=chatColor(id);
+  const d=document.createElement('div');d.className='cm'+(mine?' me':'');
+  d.innerHTML=`<b style="${c?`color:${c}`:''}">${esc(name)}</b><span>${esc(text)}</span>`;
+  L.appendChild(d);while(L.children.length>80)L.firstChild.remove();L.scrollTop=L.scrollHeight;
+  if(!mine&&$('#chatBox').hidden){
+    NET.unread++;chatBadge();sfx('ui');
+    const pop=$('#chatPop');pop.innerHTML=`<b>${esc(name)}</b> ${esc(text)}`;pop.hidden=false;clearTimeout(NET.popT);NET.popT=setTimeout(()=>pop.hidden=true,3200);
+  }
+}
+function chatSend(text){
+  text=String(text||'').replace(/\s+/g,' ').trim().slice(0,80);if(!text||!NET.on)return;
+  const now=Date.now();if(now-(NET.lastChat||0)<700)return;NET.lastChat=now;
+  NET.send({t:'chat',n:chatName(),x:text});chatAdd(chatName(),text,NET.self,true);
+}
+function chatRecv(d,from){
+  const now=Date.now(),a=(NET.chatRL.get(from)||[]).filter(t=>now-t<5000);
+  if(a.length>=6)return;a.push(now);NET.chatRL.set(from,a);
+  chatAdd(String(d.n||'?').slice(0,10),String(d.x||'').slice(0,80),from,false);
+}
+$('#chatQ').innerHTML=STAMPS.map(s=>`<button type="button" class="ghost">${s}</button>`).join('');
+$('#chatQ').querySelectorAll('button').forEach(b=>b.onclick=()=>chatSend(b.textContent));
+$('#chatF').onsubmit=e=>{e.preventDefault();chatSend($('#chatIn').value);$('#chatIn').value=''};
+$('#chatBtn').onclick=()=>{const b=$('#chatBox');b.hidden=!b.hidden;if(!b.hidden){NET.unread=0;chatBadge();$('#chatPop').hidden=true;$('#chatLog').scrollTop=1e9;if(!matchMedia('(pointer:coarse)').matches)$('#chatIn').focus()}};
+$('#chatX').onclick=()=>{$('#chatBox').hidden=true};
+$('#chatPop').onclick=()=>$('#chatBtn').onclick();
+
 /* ---- 受信 ---- */
 function netPeer(id,joined){
   if(NET.mode==='lobby'){if(joined)NET.send({t:'hi',name:NET.myName},id);else NET.lob.delete(id);return}
@@ -2590,11 +2743,8 @@ function netPeer(id,joined){
   if(NET.mode==='guest'){
     if(joined&&!NET.hostId)NET.send({t:'hello',name:NET.myName,tok:myTok()},id);
     if(!joined&&id===NET.hostId){
-      const was=NET.started;netLeave();
-      if(was&&S)S.over=true;
-      $('#online').classList.remove('show');
-      localModal('接続が切れました','<p>ホストとの接続が切れました。ホーム画面に戻ります。</p>');
-      waitClick($('#go')).then(()=>{closeModal();showHome()});
+      if(NET.started&&S&&!S.over&&migrate(id))return;
+      guestGone(NET.started?'ホストとの接続が切れました。ホーム画面に戻ります。':'ホストが部屋を閉じました。');
     }
   }
 }
@@ -2605,6 +2755,7 @@ function netRecv(d,from){
     if(d.t==='go'&&Array.isArray(d.ids)&&d.ids.includes(NET.self)&&typeof d.rid==='string'){NET.mode='';clearInterval(NET.mt);netLeave().then(()=>joinAsGuest(d.rid))}
     return;
   }
+  if(d.t==='chat'){if(NET.mode==='host'||NET.mode==='guest'||NET.mode==='auto')chatRecv(d,from);return}
   if(NET.host){
     const cur=S&&S.players[S.cur];
     switch(d.t){
@@ -2618,7 +2769,7 @@ function netRecv(d,from){
         }
         if(NET.mode==='auto'){if(NET.guests.size>=3&&!NET.guests.has(from))return NET.send({t:'full'},from);NET.guests.set(from,{id:from,name,tok});NET.send({t:'welcome',host:NET.hostName},from);return}
         if(!NET.guests.has(from)&&!seatGuest(from,name,tok))return NET.send({t:'full'},from);
-        NET.guests.set(from,{id:from,name,tok});NET.send({t:'welcome',host:NET.hostName},from);netLobby();toast(`${name} が参加しました`);sfx('item');return;
+        NET.guests.set(from,{id:from,name,tok});NET.send({t:'welcome',host:NET.hostName},from);netLobby();setupSync(true);toast(`${name} が参加しました`);sfx('item');return;
       }
       case'play':if(S&&!S.busy&&!S.over&&cur&&cur.net===from&&MOVES[d.g])play(d.g);return;
       case'use':if(S&&!S.busy&&!S.over&&cur&&cur.net===from)useMenu(cur);return;
@@ -2634,8 +2785,13 @@ function netRecv(d,from){
   }
   if(NET.mode!=='guest')return;
   if(d.t==='welcome'){NET.hostId=from;clearInterval(NET.ht);if(!NET.started)onMsg(`${String(d.host||'ホスト')} の部屋に入りました。ホストがゲームを始めるのを待っています…`);return}
+  if(d.t==='bye'&&from===NET.hostId){
+    if(!d.end&&NET.started&&S&&!S.over&&migrate(from))return;
+    return guestGone(NET.started?'ホストがゲームを解散しました。':'ホストが部屋を閉じました。');
+  }
   if(from!==NET.hostId){if(d.t==='full'||d.t==='busy')onMsg(d.t==='full'?'この部屋は満員でした。':'この部屋はもう対戦中でした。');return}
   switch(d.t){
+    case'setup':if(!NET.started&&typeof d.h==='string')showSetupView(d.h);break;
     case'lobby':onMsg($('#onMsg').textContent,(d.list||[]).map(x=>`<li>${x.host?'👑 ':x.net?'🌐 ':''}${esc(x.name)}${x.cpu?' <small>CPU</small>':''}</li>`).join(''));break;
     case'kick':onMsg('今回のゲームには入れませんでした(人数の設定から外れました)。');break;
     case'start':guestStart(d.cfg);break;
