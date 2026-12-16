@@ -212,7 +212,7 @@ body.guest #againBtn,body.guest #toSetup{display:none}
 .author{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.2)}.author b{color:var(--gold)}.author:hover{background:rgba(0,0,0,.65)}
 #cfm{z-index:95}.cfmbox{max-width:440px}.cfmbox p{line-height:1.7}#cfmA{flex-wrap:wrap}#cfmA button{flex:1 1 160px}button.danger{border-color:#ff8a8a;color:#ffd0d0}button.danger:not(.ghost){background:#c1121f;color:#fff}
 #setupView{z-index:12}.svhd{position:sticky;top:-20px;z-index:3;background:#e8b931;color:#2a1d00;font-weight:900;border-radius:12px;padding:8px 12px;margin:-4px 0 10px;text-align:center;font-size:14px}
-#svC{opacity:.95}#setupView #startBtn,#setupView #nbClose,#setupView .shrow,#setupView .nbrow button,#setupView #reroll{display:none}
+#svC{opacity:.95}#setupView #startBtn,#setupView #setupBack,#setupView #nbClose,#setupView .shrow,#setupView .nbrow button,#setupView #reroll{display:none}
 #chatBtn{position:fixed;right:14px;bottom:18px;z-index:70;width:56px;height:56px;border-radius:50%;font-size:24px;padding:0;min-height:0;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 #chatBadge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#d62839;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
 #chatBadge[hidden]{display:none}
@@ -229,6 +229,17 @@ body.guest #againBtn,body.guest #toSetup{display:none}
 body.online #newBtn{position:relative;z-index:11}
 #shImg{z-index:96}.shbox{max-width:680px}#shPrev{min-height:120px;display:flex;align-items:center;justify-content:center}#shPrev img{width:100%;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .shnames{margin-top:10px;font-size:14px}.shacts{flex-wrap:wrap}.shacts button{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.rcall{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,.35) 70%);animation:rcf 1.3s ease both}
+.rcall div{text-align:center;color:#fff;animation:rcz 1.3s cubic-bezier(.2,1.4,.4,1) both}
+.rcall small{display:block;font-family:"Dela Gothic One",sans-serif;letter-spacing:.4em;color:var(--gold);font-size:clamp(18px,3vw,26px)}
+.rcall b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(72px,16vw,140px);line-height:1;background:linear-gradient(#fff6c8,#f2c94c 50%,#c8901a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #6b4a0a)}
+.rcall b i{font-style:normal;font-size:.36em;margin-left:.2em;-webkit-text-fill-color:#ffe9a8}
+.rcall span{display:inline-block;margin-top:10px;background:rgba(0,0,0,.6);border:2px solid var(--gold);border-radius:999px;padding:6px 22px;font-weight:900;font-size:clamp(18px,3.4vw,26px)}
+.rcall.last span{background:#c1121f;border-color:#ffd0d0;animation:rcp .5s ease-in-out infinite alternate}
+@keyframes rcf{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes rcz{0%{transform:scale(.4)}30%{transform:scale(1)}100%{transform:scale(1.04)}}
+@keyframes rcp{to{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.rcall,.rcall div,.rcall.last span{animation:none}}
 .it{font-size:12px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap}
 #drink{min-height:34px;font-size:13px;padding:0 12px}
 #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -295,7 +306,7 @@ details p{margin:6px 0;font-size:14px;color:var(--dim)}
     <div id="choices">
       <button class="ch ch-d" data-g="dice"><b>サイコロ</b><span>1個振って出た目だけ進む。賭けなしで手堅く</span></button>
       <button class="ch ch-c" data-g="chin"><b>チンチロ</b><span>目の数だけ進む。役なら×2〜×5、ヒフミは後退</span></button>
-      <button class="ch ch-r" data-g="roul"><b>ルーレット</b><span>当たれば次のサイコロ×2〜×18。外れても×1</span></button>
+      <button class="ch ch-r" data-g="roul"><b>ルーレット</b><span>当たれば次のサイコロ×2〜×18。外れたら進めない</span></button>
       <button class="ch ch-h" data-g="hilo"><b>ハイロー</b><span>当てるたびに倍率×2。外れたら0マス</span></button>
       <button id="debtBtn" hidden>返済ターンを始める</button>
     </div>
@@ -365,6 +376,7 @@ select{width:auto}
 .gbox.open{background:#fff;color:#1d2a24;font-family:inherit;font-size:14px;line-height:1.3}
 .gbox.empty{background:#3a3a3a;color:#bbb}
 .gbox.mine{outline:4px solid #fff;outline-offset:2px}
+.gbox:disabled{opacity:1;cursor:default}
 .bl{display:grid;gap:8px;margin-top:10px}
 .bp{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
 .bp.win{box-shadow:inset 0 0 0 2px var(--gold);background:rgba(232,185,49,.15)}
@@ -582,7 +594,7 @@ select{width:auto}
     <label class="ck"><input type="checkbox" id="stageFx" checked>ステージ効果あり(マップごとの特別ルール)</label>
     <label class="ck"><input type="checkbox" id="exact">ぴったり止まったときだけゴール(オフなら通過でもゴール)</label>
     <p class="note">1ラウンド=全員が1回ずつ番を終えること。最終ラウンドが終わった時点でクレジットが一番多い人の勝ちです。</p>
-    <div class="acts"><button id="startBtn">ゲーム開始</button></div>
+    <div class="acts"><button class="ghost" id="setupBack">ホームに戻る</button><button id="startBtn">ゲーム開始</button></div>
   </div>
 </div>
 
@@ -770,6 +782,12 @@ function updSnd(){const b=$('#sndBtn');if(b)b.textContent=SET.mute?'♪ オフ':
 
 /* ================= 演出 ================= */
 const CUT={Z:'いたずらの時間だ',P:'クレジットのチャンス!',M:'ピンチ…',G:'勝負の時間だ',V:'ハイステークス!',J:'大当たりなるか!?',H:'いらっしゃいませ',X:'バトル開始!',I:'どの箱を開ける?',C:'運命のコイントス',T:'集金の時間だ',E:'何が起こる…?',W:'ワープ!'};
+async function roundCall(r,max){
+  const left=max-r+1,e=document.createElement('div');e.className='rcall';
+  e.innerHTML=`<div><small>ROUND</small><b>${r}<i>/ ${max}</i></b><span>${left===1?'最終ラウンド!':`のこり ${left} ラウンド`}</span></div>`;
+  if(left===1)e.classList.add('last');document.body.appendChild(e);sfx(left===1?'jackpot':'turn');
+  await sleep(reduced?900:1300);e.remove();
+}
 function banner(text,color){const e=document.createElement('div');e.className='banner';e.innerHTML=`<span style="--pc:${color}">${esc(text)}</span>`;document.body.appendChild(e);sfx('turn');setTimeout(()=>e.remove(),1700)}
 async function cutIn(t){
   const y=TY[t];if(!y||!CUT[t])return;
@@ -1204,10 +1222,10 @@ function rulesHTML(){
       <div class="rcard ry"><b>サイコロ</b><p>1個振って、出た目だけ進む。賭けなしで手堅い。アイテムのサイコロを使えるのはこれ。</p></div>
       <div class="rcard rr"><b>チンチロ</b><p>3個振って、役で進む数が決まる。</p>
         <table class="rtab"><tr><td>2個そろった時の残り1個(目)</td><td class="r">その数だけ進む</td></tr><tr><td>目なし</td><td class="r">その場にとどまる</td></tr><tr><td>シゴロ(4・5・6)</td><td class="r">もう1個振って ×2 進む</td></tr><tr><td>アラシ(3つぞろい)</td><td class="r">もう1個振って ×3 進む</td></tr><tr><td>ピンゾロ(1・1・1)</td><td class="r">もう1個振って ×5 進む</td></tr><tr><td>ヒフミ(1・2・3)</td><td class="r neg">もう1個振って ×2 戻る</td></tr></table></div>
-      <div class="rcard rk"><b>ルーレット</b><p>当たると、そのあと振るサイコロの目に倍率がかかる。はずれても×1で進める。</p>
+      <div class="rcard rk"><b>ルーレット</b><p>当たると、そのあと振るサイコロの目に倍率がかかる。<b>はずれたら、そのターンは進めない。</b></p>
         <table class="rtab"><tr><td>レッド / ブラック</td><td class="r">×2</td></tr><tr><td>1〜12 / 13〜24 / 25〜36</td><td class="r">×3</td></tr><tr><td>グリーン(0・00)</td><td class="r">×18</td></tr></table></div>
       <div class="rcard rw"><b>ハイロー</b><p>次のカードが「上」か「下」かを当てるたびに倍率が2倍。好きなところでやめてサイコロを振れる。はずれたら0マス。2がいちばん小さく、Aがいちばん大きい。</p></div>
-      <p class="rnote">サイコロ以外は、始める前なら「選び直す」で戻れます。</p>`],
+      <p class="rnote">サイコロは必ず進めますが、ほかの3つは失敗すると進めません(ヒフミは後ろに戻ります)。サイコロ以外は、始める前なら「選び直す」で戻れます。</p>`],
     ['マス',`
       <h4>止まると効果があるマス</h4>${sq(['P','M','G','V','J','H','I','X','T','E','Z','W','C'])}
       <h4>通過するだけで効果があるマス</h4>${sq(['S','K','B'])}
@@ -1610,8 +1628,9 @@ async function afterTurn(){
   p.exactTurn=false;
   if(S!==g)return;
   g.cur=(g.cur+1)%g.players.length;
-  if(g.cur===0){g.round++;if(g.round>g.maxRound){g.over=true;renderAll();log('最終ラウンド終了!');await sleep(T(700));showResult();return}log(`ラウンド ${g.round} 開始`);if(stg('wood')){for(const q of g.players)gain(q,1000,'常連サービス(ステージ効果)')}if(stg('island')){g.jackpot+=1000;log('島の積立金:ジャックポット +1,000')}renderAll()}
+  if(g.cur===0){g.round++;if(g.round>g.maxRound){g.over=true;renderAll();log('最終ラウンド終了!');await sleep(T(700));showResult();return}log(`ラウンド ${g.round} 開始(のこり ${g.maxRound-g.round+1})`);if(stg('wood')){for(const q of g.players)gain(q,1000,'常連サービス(ステージ効果)')}if(stg('island')){g.jackpot+=1000;log('島の積立金:ジャックポット +1,000')}renderAll()}
   g.busy=false;renderAll();followCur();
+  if(g.cur===0&&!g.over){g.busy=true;renderTurn();await roundCall(g.round,g.maxRound);if(S!==g)return;g.busy=false;renderTurn()}
   {const np=g.players[g.cur];banner(np.debt?`${np.name} の番(返済ゾーン)`:`${np.name} の番`,np.color)}
   if(g.players[g.cur].cpu)setTimeout(()=>{if(S===g)cpuTurn()},T(900));
 }
@@ -2095,9 +2114,10 @@ async function rouletteCore(p,back,money){
   return{won,m,n,cash};
 }
 async function rouletteMove(p){
-  openModal('ルーレットで進む',rouletteHTML(p,`${who(p)} はどこに賭ける?当たりの倍率が次のサイコロにかかる`)+`<div class="extra"><div id="ed"></div><span class="x" id="ex"></span></div><div class="acts"><button class="ghost" id="bk" hidden>選び直す</button><button id="go">スピン</button></div>`);
+  openModal('ルーレットで進む',rouletteHTML(p,`${who(p)} はどこに賭ける?当たりの倍率が次のサイコロにかかる(はずれたら進めない)`)+`<div class="extra"><div id="ed"></div><span class="x" id="ex"></span></div><div class="acts"><button class="ghost" id="bk" hidden>選び直す</button><button id="go">スピン</button></div>`);
   const r=await rouletteCore(p,true);if(!r){closeModal();return null}
-  const m=r.won&&!p.voidWin?r.m+(stg('roulette')?1:0):1;
+  if(!(r.won&&!p.voidWin)){$('#ex').textContent='はずれ… 進めない';await act(p,'OK');closeModal();return 0}
+  const m=r.m+(stg('roulette')?1:0);
   const d=(await rollDice(p,$('#ed'),1,'lg','high','サイコロを振る',true))[0];
   const steps=d*m;$('#ex').textContent=`× ${m} = ${steps}`;
   await act(p,mv(steps));closeModal();
@@ -2375,9 +2395,17 @@ function startGame(cfg){
   log(`ゲーム開始!マップ「${MAPNAME}」、全${cfg.rounds}ラウンド、全員 ${fmt(cfg.credits)} から`);
   if(STAGE[S.stage])log(`ステージ効果「${STAGE[S.stage].t}」:${STAGE[S.stage].d}`);stageHud();
   initPawns();if(overview)setOverview(false);cam.s=baseScale();renderAll();followCur(false);
-  setTimeout(()=>{if(S)banner(`${S.players[0].name} の番`,S.players[0].color)},400);
-  if(S.players[0].cpu){const g=S;setTimeout(()=>{if(S===g)cpuTurn()},T(900))}
+  {const g=S;g.busy=true;renderTurn();setTimeout(async()=>{if(S!==g)return;await roundCall(1,g.maxRound);if(S!==g)return;g.busy=false;renderTurn();banner(`${g.players[0].name} の番`,g.players[0].color);if(g.players[0].cpu)setTimeout(()=>{if(S===g)cpuTurn()},T(900))},400)}
 }
+$('#setupBack').onclick=async()=>{
+  if(NET.on&&NET.host&&!NET.started){
+    const g=NET.guests.size;
+    const k=await confirmBox('ホームに戻りますか?',g?`オンラインの部屋を閉じて戻ります。待っている${g}人は部屋から出ることになります。`:'オンラインの部屋を閉じて戻ります。',[['ok','部屋を閉じて戻る'],['no','キャンセル','ghost']]);
+    if(k!=='ok')return;
+    NET.send({t:'bye',end:true});await sleep(300);await netLeave();
+  }
+  $('#setup').classList.remove('show');$('#home').classList.add('show');showHome();
+};
 $('#startBtn').onclick=()=>{
   const players=SP.slice(0,setupN).map((p,i)=>({name:p.name.trim()||DEF_NAMES[i],cpu:p.cpu,color:p.color,net:p.net||null,tok:p.tok||null}));
   startGame({players,stageFx:$('#stageFx').checked,exact:$('#exact').checked,credits:+$('#startCr').value,rounds:+$('#rounds').value,mapIdx:+$('#mapSel').value,map:draft});
@@ -2645,7 +2673,7 @@ const FXG={
   banner:a=>banner(a[0],a[1]),cutIn:a=>cutIn(a[0]),confetti:a=>confetti(a[0]),coin:a=>S&&coinBurst(S.players[a[0]]),
   toast:a=>toast(a[0]),flash:a=>S&&flash(S.players[a[0]],a[1]),sfx:a=>sfx(a[0]),hop:a=>S&&hop(S.players[a[0]]),
   fol:a=>{if(!N.length)return;if(a[2])cam.s=a[2]*baseScale();follow(a[0],a[1])},log:a=>log(a[0]),
-  dice:a=>rollCubes(document.createElement('div'),a[0],a[1]),ball:a=>ballSpin(a[0],a[1],a[2]),qc:a=>qcoinFx(a[0],a[1]),res:()=>S&&showResult()
+  dice:a=>rollCubes(document.createElement('div'),a[0],a[1]),ball:a=>ballSpin(a[0],a[1],a[2]),qc:a=>qcoinFx(a[0],a[1]),res:()=>S&&showResult(),round:a=>roundCall(a[0],a[1])
 };
 
 /* ---- ランダムマッチ ---- */
@@ -2924,7 +2952,7 @@ $('#mB').addEventListener('change',e=>{
   banner=W(banner,'banner');cutIn=W(cutIn,'cutIn');confetti=W(confetti,'confetti');toast=W(toast,'toast');sfx=W(sfx,'sfx');log=W(log,'log');
   coinBurst=W(coinBurst,'coin',a=>[ix(a[0])]);flash=W(flash,'flash',a=>[ix(a[0]),a[1]]);hop=W(hop,'hop',a=>[ix(a[0])]);
   follow=W(follow,'fol',a=>[a[0],a[1]!==false,cam.s/baseScale()]);
-  rollCubes=W(rollCubes,'dice',a=>[a[1],a[2]]);ballSpin=W(ballSpin,'ball');showResult=W(showResult,'res',()=>[]);
+  rollCubes=W(rollCubes,'dice',a=>[a[1],a[2]]);roundCall=W(roundCall,'round');ballSpin=W(ballSpin,'ball');showResult=W(showResult,'res',()=>[]);
   const R=f=>(...a)=>{const r=f(...a);netDirty();return r};
   renderMap=R(renderMap);renderPlayers=R(renderPlayers);renderTurn=R(renderTurn);
 }
