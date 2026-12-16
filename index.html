@@ -305,8 +305,8 @@ details p{margin:6px 0;font-size:14px;color:var(--dim)}
     </div>
     <div id="choices">
       <button class="ch ch-d" data-g="dice"><b>サイコロ</b><span>1個振って出た目だけ進む。賭けなしで手堅く</span></button>
-      <button class="ch ch-c" data-g="chin"><b>チンチロ</b><span>目の数だけ進む。役なら×2〜×5、ヒフミは後退</span></button>
-      <button class="ch ch-r" data-g="roul"><b>ルーレット</b><span>当たれば次のサイコロ×2〜×18。外れたら進めない</span></button>
+      <button class="ch ch-c" data-g="chin"><b>チンチロ</b><span>目の数だけ進む。役なら×2〜×5。目なしは0マス、ヒフミは後退</span></button>
+      <button class="ch ch-r" data-g="roul"><b>ルーレット</b><span>当たれば次のサイコロ×2〜×18。外れたら0マス</span></button>
       <button class="ch ch-h" data-g="hilo"><b>ハイロー</b><span>当てるたびに倍率×2。外れたら0マス</span></button>
       <button id="debtBtn" hidden>返済ターンを始める</button>
     </div>
@@ -376,7 +376,8 @@ select{width:auto}
 .gbox.open{background:#fff;color:#1d2a24;font-family:inherit;font-size:14px;line-height:1.3}
 .gbox.empty{background:#3a3a3a;color:#bbb}
 .gbox.mine{outline:4px solid #fff;outline-offset:2px}
-.gbox:disabled{opacity:1;cursor:default}
+.gbox:disabled:not(.open){opacity:1;cursor:default}
+#modal.nctl #mB .gbox:not(:disabled){filter:none}
 .bl{display:grid;gap:8px;margin-top:10px}
 .bp{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
 .bp.win{box-shadow:inset 0 0 0 2px var(--gold);background:rgba(232,185,49,.15)}
@@ -1221,11 +1222,11 @@ function rulesHTML(){
     ['進み方',`
       <div class="rcard ry"><b>サイコロ</b><p>1個振って、出た目だけ進む。賭けなしで手堅い。アイテムのサイコロを使えるのはこれ。</p></div>
       <div class="rcard rr"><b>チンチロ</b><p>3個振って、役で進む数が決まる。</p>
-        <table class="rtab"><tr><td>2個そろった時の残り1個(目)</td><td class="r">その数だけ進む</td></tr><tr><td>目なし</td><td class="r">その場にとどまる</td></tr><tr><td>シゴロ(4・5・6)</td><td class="r">もう1個振って ×2 進む</td></tr><tr><td>アラシ(3つぞろい)</td><td class="r">もう1個振って ×3 進む</td></tr><tr><td>ピンゾロ(1・1・1)</td><td class="r">もう1個振って ×5 進む</td></tr><tr><td>ヒフミ(1・2・3)</td><td class="r neg">もう1個振って ×2 戻る</td></tr></table></div>
-      <div class="rcard rk"><b>ルーレット</b><p>当たると、そのあと振るサイコロの目に倍率がかかる。<b>はずれたら、そのターンは進めない。</b></p>
+        <table class="rtab"><tr><td>2個そろった時の残り1個(目)</td><td class="r">その数だけ進む</td></tr><tr><td>目なし</td><td class="r">0マス</td></tr><tr><td>シゴロ(4・5・6)</td><td class="r">もう1個振って ×2 進む</td></tr><tr><td>アラシ(3つぞろい)</td><td class="r">もう1個振って ×3 進む</td></tr><tr><td>ピンゾロ(1・1・1)</td><td class="r">もう1個振って ×5 進む</td></tr><tr><td>ヒフミ(1・2・3)</td><td class="r neg">もう1個振って ×2 戻る</td></tr></table></div>
+      <div class="rcard rk"><b>ルーレット</b><p>当たると、そのあと振るサイコロの目に倍率がかかる。はずれたら0マス。</p>
         <table class="rtab"><tr><td>レッド / ブラック</td><td class="r">×2</td></tr><tr><td>1〜12 / 13〜24 / 25〜36</td><td class="r">×3</td></tr><tr><td>グリーン(0・00)</td><td class="r">×18</td></tr></table></div>
       <div class="rcard rw"><b>ハイロー</b><p>次のカードが「上」か「下」かを当てるたびに倍率が2倍。好きなところでやめてサイコロを振れる。はずれたら0マス。2がいちばん小さく、Aがいちばん大きい。</p></div>
-      <p class="rnote">サイコロは必ず進めますが、ほかの3つは失敗すると進めません(ヒフミは後ろに戻ります)。サイコロ以外は、始める前なら「選び直す」で戻れます。</p>`],
+      <p class="rnote">サイコロは必ず進めます。チンチロ・ルーレット・ハイローは、失敗すると0マスです(ヒフミだけは後ろに戻ります)。サイコロ以外は、始める前なら「選び直す」で戻れます。</p>`],
     ['マス',`
       <h4>止まると効果があるマス</h4>${sq(['P','M','G','V','J','H','I','X','T','E','Z','W','C'])}
       <h4>通過するだけで効果があるマス</h4>${sq(['S','K','B'])}
@@ -2009,7 +2010,7 @@ async function chinchiroMove(p){
   const ev=await rollHand($('#bw'),$('#hd'),kind);
   cheatCheck(p,kind);
   const res=$('#res');let steps=0;
-  if(ev.none){res.className='res lose';res.textContent='目なし…その場に留まる'}
+  if(ev.none){res.className='res lose';res.textContent='目なし…0マス'}
   else if(ev.v){steps=ev.v;res.className='res';res.textContent=mv(steps)}
   else{
     res.className='res '+(ev.m>0?'win':'lose');
@@ -2114,9 +2115,9 @@ async function rouletteCore(p,back,money){
   return{won,m,n,cash};
 }
 async function rouletteMove(p){
-  openModal('ルーレットで進む',rouletteHTML(p,`${who(p)} はどこに賭ける?当たりの倍率が次のサイコロにかかる(はずれたら進めない)`)+`<div class="extra"><div id="ed"></div><span class="x" id="ex"></span></div><div class="acts"><button class="ghost" id="bk" hidden>選び直す</button><button id="go">スピン</button></div>`);
+  openModal('ルーレットで進む',rouletteHTML(p,`${who(p)} はどこに賭ける?当たりの倍率が次のサイコロにかかる(はずれたら0マス)`)+`<div class="extra"><div id="ed"></div><span class="x" id="ex"></span></div><div class="acts"><button class="ghost" id="bk" hidden>選び直す</button><button id="go">スピン</button></div>`);
   const r=await rouletteCore(p,true);if(!r){closeModal();return null}
-  if(!(r.won&&!p.voidWin)){$('#ex').textContent='はずれ… 進めない';await act(p,'OK');closeModal();return 0}
+  if(!(r.won&&!p.voidWin)){$('#ex').textContent='はずれ…0マス';await act(p,'OK');closeModal();return 0}
   const m=r.m+(stg('roulette')?1:0);
   const d=(await rollDice(p,$('#ed'),1,'lg','high','サイコロを振る',true))[0];
   const steps=d*m;$('#ex').textContent=`× ${m} = ${steps}`;
