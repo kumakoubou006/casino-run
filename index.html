@@ -1080,7 +1080,7 @@ function themeSVG(){
 }
 
 /* ================= マップ描画とカメラ ================= */
-const U=140,PAD=110;
+const U=140,PAD=190;
 let MW=1000,MH=800;
 const px=n=>(n.x-XMIN)*U+PAD,py=n=>(n.y-YMIN)*U+PAD;
 const view=$('#view'),world=$('#world');
@@ -1169,9 +1169,13 @@ function hop(p){const el=$('#pw'+S.players.indexOf(p));if(!el)return;el.classLis
 function applyCam(anim){
   const vw=view.clientWidth,vh=view.clientHeight;
   view.style.setProperty('--tilt',TILT()+'deg');view.classList.toggle('flat',TILT()===0);
-  const hw=vw/2/cam.s,hh=vh/2/cam.s/cosT(),m=50;
-  cam.x=MW+2*m>2*hw?Math.max(hw-m,Math.min(MW+m-hw,cam.x)):MW/2;
-  cam.y=MH+2*m>2*hh?Math.max(hh-m,Math.min(MH+m-hh,cam.y)):MH/2;
+  const hw=vw/2/cam.s,hh=vh/2/cam.s/cosT();
+  // 画面の端にかぶる操作パネルの分だけ、盤の外側まで見渡せるようにする
+  const vr=view.getBoundingClientRect(),dk=$('#dock'),dr=dk&&getComputedStyle(dk).position==='fixed'?dk.getBoundingClientRect():null;
+  const under=dr&&dr.height?Math.max(0,vr.bottom-dr.top):0;
+  const mx=60/cam.s,mt=110/cam.s/cosT(),mb=(under+60)/cam.s/cosT();
+  cam.x=MW+2*mx>2*hw?Math.max(hw-mx,Math.min(MW+mx-hw,cam.x)):MW/2;
+  cam.y=MH+mt+mb>2*hh?Math.max(hh-mt,Math.min(MH+mb-hh,cam.y)):(MH+mb-mt)/2;
   world.style.transition=anim&&!reduced?'transform .45s ease':'none';
   world.style.transform=`translate(${vw/2-cam.x*cam.s}px,${vh/2-cam.y*cam.s}px) scale(${cam.s})`;
   updateGind();
@@ -1195,7 +1199,7 @@ function follow(id,anim=true){if(overview||id==null)return;const n=N[id];cam.x=p
 function followCur(anim=true){if(!S)return;const p=S.players[S.cur];if(!p.debt)follow(p.node,anim)}
 function setOverview(on){
   overview=on;$('#mAll').textContent=on?'近くを見る':'全体マップ';
-  if(on){saveS=cam.s;cam.s=Math.min(view.clientWidth/(MW+60),view.clientHeight/(MH+60));cam.x=MW/2;cam.y=MH/2;applyCam(true)}
+  if(on){saveS=cam.s;cam.s=Math.min(view.clientWidth/(MW-2*PAD+300),view.clientHeight/(MH-2*PAD+300));cam.x=MW/2;cam.y=MH/2;applyCam(true)}
   else{cam.s=saveS;followCur(true)}
 }
 function showTip(i){
@@ -2362,7 +2366,7 @@ async function chohanG(p){
 
 async function diceMove(p){
   const it=p.items;
-  if(!(it.shigoro||it.hifumi||it.d10||it.plus||it.exact||p.exactTurn)){
+  if(p.cpu&&!(it.shigoro||it.hifumi||it.d10||it.plus||it.exact||p.exactTurn)){
     const d=(await rollInto($('#dieBox'),1,''))[0];
     log(`${p.name}:サイコロは ${d}`);await sleep(T(350));
     return d;
