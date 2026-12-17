@@ -2617,18 +2617,12 @@ async function openShareImg(){
     im=await resultImage(show);file=new File([im.blob],'casino-run-result.png',{type:'image/png'});
     canFile=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
     $('#shPrev').innerHTML=`<img src="${im.url}" alt="ゲーム結果の画像">`;
-    $('#shHint').textContent='「Xに投稿」を押すと、結果の画像をコピーしてXの投稿画面を開きます(文章とリンクは入力済み)。投稿画面で「貼り付け」(パソコンは Ctrl+V / ⌘+V、スマホは長押し→ペースト)すると画像が付きます。';
-    $('#shOther').textContent=canFile?'画像つきで共有':'ほかのアプリで共有';
+    $('#shHint').textContent=canFile?'「Xに投稿」を押すと共有メニューが開きます。Xを選ぶと、画像つきで投稿できます。':'「Xに投稿」を押すと画像を保存してXの投稿画面を開きます。保存された画像を投稿に添付してください。';
   };
   $('#shNames').onchange=build;
   await build();
   const show=()=>$('#shNames').checked;
-  $('#shX').onclick=async()=>{
-    const tx=resultText(true,show());let ok=false;
-    try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':im.blob})]);ok=true}}catch(e){}
-    xPost(tx,SITE);
-    toast(ok?'画像をコピーしました。投稿画面に貼り付けてください':'画像のコピーに対応していないブラウザです。「画像を保存」から添付してください');
-  };
+  $('#shX').onclick=async()=>{const tx=resultText(true,show());if(canFile){try{await navigator.share({files:[file],text:`${tx}\n${SITE}\n#カジノラン`})}catch(e){}}else{saveBlob(im.blob,'casino-run-result.png');setTimeout(()=>xPost(tx,SITE),300)}};
   $('#shSave').onclick=()=>{saveBlob(im.blob,'casino-run-result.png');toast('画像を保存しました')};
   $('#shOther').onclick=async()=>{const tx=resultText(false,show());if(canFile){try{await navigator.share({files:[file],text:`${tx}\n${SITE}`})}catch(e){}}else shareAny('CASINO RUN カジノランの結果',tx,SITE)};
 }
