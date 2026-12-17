@@ -2541,7 +2541,7 @@ $('#onHost').onclick=()=>hostRoom(ridGen());
 $('#onRand').onclick=randomMatch;
 $('#nbCopy').onclick=async()=>{const v=$('#nbLink').value;try{await navigator.clipboard.writeText(v);toast('招待リンクをコピーしました')}catch(e){$('#nbLink').select();document.execCommand&&document.execCommand('copy');toast('招待リンクをコピーしました')}};
 const SITE='https://kumakoubou006.github.io/casino-run/';
-const xPost=(text,url)=>{const u=`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent('カジノラン')}`;const w=window.open(u,'_blank','noopener');if(!w)location.href=u};
+const xPost=(text,url)=>{const u=`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent('カジノラン')}`;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
 async function shareAny(title,text,url){
   if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(`${text}\n${url}`);toast('共有用の文章をコピーしました。好きなアプリに貼りつけてね')}catch(e){toast('コピーできませんでした')}
@@ -2617,12 +2617,13 @@ async function openShareImg(){
     im=await resultImage(show);file=new File([im.blob],'casino-run-result.png',{type:'image/png'});
     canFile=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
     $('#shPrev').innerHTML=`<img src="${im.url}" alt="ゲーム結果の画像">`;
-    $('#shHint').textContent=canFile?'「Xに投稿」を押すと共有メニューが開きます。Xを選ぶと、画像つきで投稿できます。':'「Xに投稿」を押すと画像を保存してXの投稿画面を開きます。保存された画像を投稿に添付してください。';
+    $('#shHint').textContent=canFile?'「Xに投稿」はXの投稿画面をすぐ開きます(結果の文章とリンク付き)。画像も載せたいときは「画像つきで共有」からXを選んでください。':'「Xに投稿」はXの投稿画面をすぐ開きます(結果の文章とリンク付き)。画像も載せたいときは「画像を保存」してから投稿に添付してください。';
+    $('#shOther').textContent=canFile?'画像つきで共有':'ほかのアプリで共有';
   };
   $('#shNames').onchange=build;
   await build();
   const show=()=>$('#shNames').checked;
-  $('#shX').onclick=async()=>{const tx=resultText(true,show());if(canFile){try{await navigator.share({files:[file],text:`${tx}\n${SITE}\n#カジノラン`})}catch(e){}}else{saveBlob(im.blob,'casino-run-result.png');setTimeout(()=>xPost(tx,SITE),300)}};
+  $('#shX').onclick=()=>xPost(resultText(true,show()),SITE);
   $('#shSave').onclick=()=>{saveBlob(im.blob,'casino-run-result.png');toast('画像を保存しました')};
   $('#shOther').onclick=async()=>{const tx=resultText(false,show());if(canFile){try{await navigator.share({files:[file],text:`${tx}\n${SITE}`})}catch(e){}}else shareAny('CASINO RUN カジノランの結果',tx,SITE)};
 }
