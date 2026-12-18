@@ -228,7 +228,8 @@ body.guest #againBtn,body.guest #toSetup{display:none}
 @media(max-width:720px){#chatBtn{bottom:auto;top:92px;right:10px;width:44px;height:44px;font-size:19px}#chatPop{bottom:auto;top:96px;right:62px;border-radius:14px 4px 14px 14px}#chatBox{bottom:auto;top:144px;right:10px;max-height:calc(100vh - 300px)}}
 body.online #newBtn{position:relative;z-index:11}
 #shImg{z-index:96}.shbox{max-width:680px}#shPrev{min-height:120px;display:flex;align-items:center;justify-content:center}#shPrev img{width:100%;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-.shnames{margin-top:10px;font-size:14px}.shacts{flex-wrap:wrap}.shacts button{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.shnames{margin-top:10px;font-size:14px}
+#hi .hf,#lo .hf{display:block;font-size:12px;opacity:.85;margin-top:1px}.shacts{flex-wrap:wrap}.shacts button{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .rcall{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,.35) 70%);animation:rcf 1.3s ease both}
 .rcall div{text-align:center;color:#fff;animation:rcz 1.3s cubic-bezier(.2,1.4,.4,1) both}
 .rcall small{display:block;font-family:"Dela Gothic One",sans-serif;letter-spacing:.4em;color:var(--gold);font-size:clamp(18px,3vw,26px)}
@@ -322,9 +323,9 @@ details p{margin:6px 0;font-size:14px;color:var(--dim)}
     </div>
     <div id="choices">
       <button class="ch ch-d" data-g="dice"><b>サイコロ</b><span>1個振って出た目だけ進む。賭けなしで手堅く</span></button>
-      <button class="ch ch-c" data-g="chin"><b>チンチロ</b><span>目の数だけ進む。役なら×2〜×5。目なしは0マス、ヒフミは後退</span></button>
+      <button class="ch ch-c" data-g="chin"><b>チンチロ</b><span>目の数だけ進む。役なら×2〜×5。目なしは3回まで振り直し、ヒフミは後退</span></button>
       <button class="ch ch-r" data-g="roul"><b>ルーレット</b><span>当たれば次のサイコロ×2〜×18。外れたら0マス</span></button>
-      <button class="ch ch-h" data-g="hilo"><b>ハイロー</b><span>当てるたびに倍率×2。外れたら0マス</span></button>
+      <button class="ch ch-h" data-g="hilo"><b>ハイロー</b><span>当てにくい方ほど高倍率。当てるたびに倍率が増える。外れたら0マス</span></button>
       <button id="debtBtn" hidden>返済ターンを始める</button>
     </div>
   </div>
@@ -1243,10 +1244,10 @@ function rulesHTML(){
     ['進み方',`
       <div class="rcard ry"><b>サイコロ</b><p>1個振って、出た目だけ進む。賭けなしで手堅い。アイテムのサイコロを使えるのはこれ。</p></div>
       <div class="rcard rr"><b>チンチロ</b><p>3個振って、役で進む数が決まる。</p>
-        <table class="rtab"><tr><td>2個そろった時の残り1個(目)</td><td class="r">その数だけ進む</td></tr><tr><td>目なし</td><td class="r">0マス</td></tr><tr><td>シゴロ(4・5・6)</td><td class="r">もう1個振って ×2 進む</td></tr><tr><td>アラシ(3つぞろい)</td><td class="r">もう1個振って ×3 進む</td></tr><tr><td>ピンゾロ(1・1・1)</td><td class="r">もう1個振って ×5 進む</td></tr><tr><td>ヒフミ(1・2・3)</td><td class="r neg">もう1個振って ×2 戻る</td></tr></table></div>
+        <table class="rtab"><tr><td>2個そろった時の残り1個(目)</td><td class="r">その数だけ進む</td></tr><tr><td>目なし</td><td class="r">3回まで振り直し(3回とも目なしなら0マス)</td></tr><tr><td>シゴロ(4・5・6)</td><td class="r">もう1個振って ×2 進む</td></tr><tr><td>アラシ(3つぞろい)</td><td class="r">もう1個振って ×3 進む</td></tr><tr><td>ピンゾロ(1・1・1)</td><td class="r">もう1個振って ×5 進む</td></tr><tr><td>ヒフミ(1・2・3)</td><td class="r neg">もう1個振って ×2 戻る</td></tr></table></div>
       <div class="rcard rk"><b>ルーレット</b><p>当たると、そのあと振るサイコロの目に倍率がかかる。はずれたら0マス。</p>
         <table class="rtab"><tr><td>レッド / ブラック</td><td class="r">×2</td></tr><tr><td>1〜12 / 13〜24 / 25〜36</td><td class="r">×3</td></tr><tr><td>グリーン(0・00)</td><td class="r">×18</td></tr></table></div>
-      <div class="rcard rw"><b>ハイロー</b><p>次のカードが「上」か「下」かを当てるたびに倍率が2倍。好きなところでやめてサイコロを振れる。はずれたら0マス。2がいちばん小さく、Aがいちばん大きい。</p></div>
+      <div class="rcard rw"><b>ハイロー</b><p>次のカードが「上」か「下」かを当てる。当てにくい方を選ぶほど倍率が高く(当てやすい方は低く)、当てるたびに倍率がかけ算で増える。好きなところでやめてサイコロを振れる。はずれたら0マス。2がいちばん小さく、Aがいちばん大きい。同じ数字は引き分けで、そのまま続く。</p><table class="rtab"><tr><td>今のカードが7で「上」(当たる確率 約50%)</td><td class="r">×1.9</td></tr><tr><td>今のカードが4で「上」(約75%)</td><td class="r">×1.25</td></tr><tr><td>今のカードが4で「下」(約25%)</td><td class="r">×3.8</td></tr></table></div>
       <p class="rnote">サイコロは必ず進めます。チンチロ・ルーレット・ハイローは、失敗すると0マスです(ヒフミだけは後ろに戻ります)。サイコロ以外は、始める前なら「選び直す」で戻れます。</p>`],
     ['マス',`
       <h4>止まると効果があるマス</h4>${sq(['P','M','G','V','J','H','I','X','T','E','Z','W','C'])}
@@ -2072,10 +2073,15 @@ async function chinchiroMove(p){
   openModal('チンチロで進む',`<div class="lbl">${who(p)} のどんぶり</div><div id="dp"></div><div class="bowl" id="bw">${[1,2,3].map(n=>dieHTML(n,'sm')).join('')}</div><div class="hand" id="hd"></div><div class="extra"><div id="ed"></div><span class="x" id="ex"></span></div><div class="res" id="res"></div><div class="acts"><button class="ghost" id="bk" hidden>選び直す</button><button id="go">サイコロを振る</button></div>`);
   if(!await startOrBack(p,'サイコロを振る')){closeModal();return null}
   const kind=await pickDice(p,3,'high');
-  const ev=await rollHand($('#bw'),$('#hd'),kind);
+  let ev=await rollHand($('#bw'),$('#hd'),kind);
   cheatCheck(p,kind);
   const res=$('#res');let steps=0;
-  if(ev.none){res.className='res lose';res.textContent='目なし…0マス'}
+  for(let t=2;ev.none&&t<=3&&S;t++){
+    res.className='res lose';res.textContent=`目なし…振り直し(のこり ${4-t} 回)`;
+    await act(p,'もう一度振る');res.textContent='';
+    ev=await rollHand($('#bw'),$('#hd'),'normal');
+  }
+  if(ev.none){res.className='res lose';res.textContent='目なし×3…0マス'}
   else if(ev.v){steps=ev.v;res.className='res';res.textContent=mv(steps)}
   else{
     res.className='res '+(ev.m>0?'win':'lose');
@@ -2208,14 +2214,18 @@ function cardHTML(c,flip,sz=''){
   const su=SUITS[c.s]+'︎';
   return`<div class="pcard ${sz}${c.s===1||c.s===2?' red':''}${flip?' flip':''}"><span class="c">${RANK[c.r]}<br>${su}</span>${su}</div>`;
 }
-const hiloBox=stopLabel=>`<div class="lbl">次のカードは今より上(ハイ)か下(ロー)か。2 が一番小さく A が一番大きい。同じ数字は引き分け</div><div id="hl"></div><div class="acts" id="hb" hidden><button class="ghost" id="bk" hidden>選び直す</button><button class="ghost" id="pk" hidden>透視メガネ</button><button class="ghost" id="hc" hidden>隠しふだ</button><button class="ghost" id="hi">ハイ</button><button class="ghost" id="lo">ロー</button><button id="st">${stopLabel}</button></div>`;
-const cpuStop=(m,c)=>m>=4||(m>=2&&c>=5&&c<=9);
+const hiloBox=stopLabel=>`<div class="lbl">次のカードは今より上(ハイ)か下(ロー)か。当てにくい方ほど倍率が高い。2 が一番小さく A が一番大きい。同じ数字は引き分け</div><div id="hl"></div><div class="acts" id="hb" hidden><button class="ghost" id="bk" hidden>選び直す</button><button class="ghost" id="pk" hidden>透視メガネ</button><button class="ghost" id="hc" hidden>隠しふだ</button><button class="ghost" id="hi">ハイ</button><button class="ghost" id="lo">ロー</button><button id="st">${stopLabel}</button></div>`;
+const hiloW=(c,side)=>side==='hi'?13-c:c-1;
+const hiloF=(c,side)=>{const w=hiloW(c,side);return w?Math.max(1,Math.round(0.95*12/w*20)/20):0};
+const fmtM=m=>(Math.round(m*100)/100).toString();
+const cpuStop=(m,c)=>{const b=Math.min(hiloF(c,'hi')||99,hiloF(c,'lo')||99);return m>=3||(m>1.2&&b>=1.6)};
 async function hiloCore(p,show,back){
   const tk=`${S.round}-${S.cur}`;
   let cur=back&&p.hiloFirst&&p.hiloFirst.tk===tk?p.hiloFirst.card:draw(),mult=1,hits=0;
   if(back)p.hiloFirst={tk,card:cur};
   $('#hl').innerHTML=`<div class="table"><div id="cc">${cardHTML(cur)}</div><div class="mult"><small id="mlL"></small><b id="ml"></b></div><div id="nc">${cardHTML(null)}</div></div><div class="trail" id="tr"></div>`;
-  const upd=()=>{const[a,b]=show(mult);$('#mlL').textContent=a;$('#ml').textContent=b};upd();
+  const upd=()=>{const[a,b]=show(mult);$('#mlL').textContent=a;$('#ml').textContent=b;
+    for(const sd of['hi','lo']){const f=hiloF(cur.r,sd),b2=$('#'+sd);b2.innerHTML=`${sd==='hi'?'ハイ':'ロー'}<small class="hf">${f?'×'+fmtM(f):'なし'}</small>`;b2.dataset.nof=f?'':'1';if(!f)b2.disabled=true}};upd();
   const res=$('#res');$('#hb').hidden=false;
   for(;;){
     const nx=draw();let peek=false,pick;
@@ -2223,12 +2233,12 @@ async function hiloCore(p,show,back){
       const canPk=p.items.glasses>0&&!peek,canBk=back&&hits===0&&!$('#tr').children.length&&!peek;
       const canHc=p.items.card>0&&!peek&&!S.vip;
       $('#pk').hidden=!canPk;$('#bk').hidden=!canBk;$('#hc').hidden=!canHc;
-      const ids=['hi','lo','st',...(canPk?['pk']:[]),...(canBk?['bk']:[]),...(canHc?['hc']:[])];
+      const ids=[...(hiloF(cur.r,'hi')?['hi']:[]),...(hiloF(cur.r,'lo')?['lo']:[]),'st',...(canPk?['pk']:[]),...(canBk?['bk']:[]),...(canHc?['hc']:[])];
       pick=await choose(ids,p,()=>{
         if(peek)return nx.r>cur.r?'hi':nx.r<cur.r?'lo':'st';
         if(canHc&&mult>=2&&Math.random()<.5)return'hc';
         if(canPk&&mult>=2&&Math.random()<.6)return'pk';
-        return cpuStop(mult,cur.r)?'st':cur.r<=7?'hi':'lo';
+        return cpuStop(mult,cur.r)?'st':hiloW(cur.r,'hi')>=hiloW(cur.r,'lo')?'hi':'lo';
       });
       if(pick==='bk'){$('#hb').hidden=true;return{back:true}}
       if(pick==='hc'){$('#hc').hidden=true;const rk=await pickRank(p,cur.r<13?13:1);p.items.card--;nx.r=rk;peek=true;cheatCheck(p,'card');$('#nc').innerHTML=cardHTML(nx,true);res.className='res';res.textContent=`隠しふだで ${RANK[nx.r]} を出す`;continue}
@@ -2241,23 +2251,23 @@ async function hiloCore(p,show,back){
     if(!peek){$('#nc').innerHTML=cardHTML(nx,true);sfx('card');await sleep(T(650))}
     const ok=pick==='hi'?nx.r>cur.r:nx.r<cur.r;
     if(nx.r===cur.r){res.className='res';res.textContent='同じ数字。引き分け';$('#tr').insertAdjacentHTML('beforeend',`<span>${RANK[nx.r]} 引分</span>`)}
-    else if(ok){mult*=2;hits++;upd();sfx('reveal');res.className='res win';res.textContent='当たり!';$('#tr').insertAdjacentHTML('beforeend',`<span class="ok">${RANK[nx.r]} ○</span>`)}
+    else if(ok){mult=Math.round(mult*hiloF(cur.r,pick)*100)/100;hits++;sfx('reveal');res.className='res win';res.textContent='当たり!';$('#tr').insertAdjacentHTML('beforeend',`<span class="ok">${RANK[nx.r]} ○</span>`)}
     else{sfx('bad');res.className='res lose';res.textContent='はずれ…';$('#tr').insertAdjacentHTML('beforeend',`<span>${RANK[nx.r]} ×</span>`);$('#hb').hidden=true;return{mult:0,hits,lost:true}}
-    await sleep(T(600));cur=nx;$('#cc').innerHTML=cardHTML(cur);$('#nc').innerHTML=cardHTML(null);
+    await sleep(T(600));cur=nx;$('#cc').innerHTML=cardHTML(cur);$('#nc').innerHTML=cardHTML(null);upd();
   }
 }
 async function hiloMove(p){
   openModal('ハイローで進む',`<div class="lbl">${who(p)}</div>`+hiloBox('やめてサイコロ')+`<div class="res" id="res"></div><div id="dp"></div><div class="extra"><div id="ed"></div><span class="x" id="ex"></span></div><div class="acts"><button id="go" hidden>OK</button></div>`);
-  const r=await hiloCore(p,m=>['いまの倍率','×'+m],true);
+  const r=await hiloCore(p,m=>['いまの倍率','×'+fmtM(m)],true);
   if(r.back){closeModal();return null}
   p.hiloFirst=null;
   let steps=0;
   if(r.lost){$('#res').textContent=`${r.hits}連勝のあと外れ…0マス`;log(`${p.name}:ハイロー ${r.hits}連勝のあと外れ`)}
   else{
-    $('#res').className='res win';$('#res').textContent=`×${r.mult} で止めた`;
+    $('#res').className='res win';$('#res').textContent=`×${fmtM(r.mult)} で止めた`;
     const d=(await rollDice(p,$('#ed'),1,'lg','high','サイコロを振る',true))[0];
-    steps=d*r.mult;$('#ex').textContent=`× ${r.mult} = ${steps}`;
-    log(`${p.name}:ハイロー ${r.hits}連勝で止めた(×${r.mult})`);
+    steps=Math.round(d*r.mult);$('#ex').textContent=`× ${fmtM(r.mult)} = ${steps}`;
+    log(`${p.name}:ハイロー ${r.hits}連勝で止めた(×${fmtM(r.mult)})`);
   }
   await act(p,steps?mv(steps):'OK');closeModal();
   return steps;
@@ -2267,8 +2277,8 @@ async function hiloG(p){
   openModal('ハイロー',betBlock(p,avail)+hiloBox('ここで精算')+`<div class="res" id="res"></div><div class="acts"><button id="go">勝負開始</button></div>`);
   const st=betUI(p,avail);
   await act(p,'勝負開始');st.lock();$('#go').hidden=true;
-  const bet=st.bet,r=await hiloCore(p,m=>[`配当(×${m})`,fmt(bet*m)]);
-  const net=r.lost?-bet:bet*r.mult-bet,res=$('#res');
+  const bet=st.bet,r=await hiloCore(p,m=>[`配当(×${fmtM(m)})`,fmt(Math.round(bet*m/100)*100)]);
+  const net=r.lost?-bet:Math.round(bet*r.mult/100)*100-bet,res=$('#res');
   res.className='res '+(net>0?'win':net<0?'lose':'');
   res.textContent=r.lost?`はずれ… −${fmt(bet)}`:`${r.hits}連勝で精算 ${net>=0?'+':''}${fmt(net)}`;
   await act(p,'閉じる');closeModal();
@@ -2411,7 +2421,7 @@ async function diceMove(p){
 }
 const MOVES={dice:diceMove,chin:chinchiroMove,roul:rouletteMove,hilo:hiloMove};
 const GAMBLES={
-  hilo:{t:'ハイロー',d:'上か下かを当てるたびに配当が2倍。好きなところで精算、外れたら賭け金没収',f:hiloG},
+  hilo:{t:'ハイロー',d:'上か下かを当てるたびに配当が増える(当てにくい方ほど高倍率)。好きなところで精算、外れたら賭け金没収',f:hiloG},
   roul:{t:'ルーレット',d:'レッド・ブラック2倍、12個ずつ3倍、グリーン(0・00)18倍',f:rouletteG},
   chin:{t:'チンチロ',d:'親とサイコロ3個で勝負。ピンゾロ5倍、アラシ3倍、シゴロ2倍、ヒフミは2倍払い',f:chinchiroG},
   slot:{t:'スロット',d:'最大10回転。7が3つそろえば10倍',f:slotG},
