@@ -2211,7 +2211,9 @@ function cardHTML(c,flip,sz=''){
 const hiloBox=stopLabel=>`<div class="lbl">次のカードは今より上(ハイ)か下(ロー)か。2 が一番小さく A が一番大きい。同じ数字は引き分け</div><div id="hl"></div><div class="acts" id="hb" hidden><button class="ghost" id="bk" hidden>選び直す</button><button class="ghost" id="pk" hidden>透視メガネ</button><button class="ghost" id="hc" hidden>隠しふだ</button><button class="ghost" id="hi">ハイ</button><button class="ghost" id="lo">ロー</button><button id="st">${stopLabel}</button></div>`;
 const cpuStop=(m,c)=>m>=4||(m>=2&&c>=5&&c<=9);
 async function hiloCore(p,show,back){
-  let cur=draw(),mult=1,hits=0;
+  const tk=`${S.round}-${S.cur}`;
+  let cur=back&&p.hiloFirst&&p.hiloFirst.tk===tk?p.hiloFirst.card:draw(),mult=1,hits=0;
+  if(back)p.hiloFirst={tk,card:cur};
   $('#hl').innerHTML=`<div class="table"><div id="cc">${cardHTML(cur)}</div><div class="mult"><small id="mlL"></small><b id="ml"></b></div><div id="nc">${cardHTML(null)}</div></div><div class="trail" id="tr"></div>`;
   const upd=()=>{const[a,b]=show(mult);$('#mlL').textContent=a;$('#ml').textContent=b};upd();
   const res=$('#res');$('#hb').hidden=false;
@@ -2248,6 +2250,7 @@ async function hiloMove(p){
   openModal('ハイローで進む',`<div class="lbl">${who(p)}</div>`+hiloBox('やめてサイコロ')+`<div class="res" id="res"></div><div id="dp"></div><div class="extra"><div id="ed"></div><span class="x" id="ex"></span></div><div class="acts"><button id="go" hidden>OK</button></div>`);
   const r=await hiloCore(p,m=>['いまの倍率','×'+m],true);
   if(r.back){closeModal();return null}
+  p.hiloFirst=null;
   let steps=0;
   if(r.lost){$('#res').textContent=`${r.hits}連勝のあと外れ…0マス`;log(`${p.name}:ハイロー ${r.hits}連勝のあと外れ`)}
   else{
